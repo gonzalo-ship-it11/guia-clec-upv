@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#070e1d" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230284c7'/><text x='32' y='43' text-anchor='middle' fill='white' font-family='sans-serif' font-size='28' font-weight='bold'>CE</text></svg>" />
-  <title>CE Lab Studio Pro — Guía 3D/2D CLEC (ETSIT UPV)</title>
+  <title>CE Lab Studio Pro v2 — Guía 3D/2D + Teoría CLEC (ETSIT UPV)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -143,13 +143,14 @@
 
       <!-- Main Navigation -->
       <nav id="main-tabs" class="flex flex-wrap gap-1.5 pt-2.5 border-t border-[var(--border)]">
-        <button data-tab="base" class="nav-tab active px-3.5 py-1.5 rounded-xl text-xs font-bold">🧊 Base 3D y Equipos</button>
-        <button data-tab="p1" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs font-bold">📈 P1 · Polarización</button>
-        <button data-tab="p2" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs font-bold">🔀 P2 · 4 Configs</button>
-        <button data-tab="p3" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs font-bold">📏 P3 · Ro y Ri</button>
-        <button data-tab="p4" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs font-bold">🔺 P4 · AO + DAC</button>
-        <button data-tab="p5" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs font-bold">🌊 P5 · AO Real</button>
-        <button data-tab="quiz" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs font-bold">🎓 Quiz Examen</button>
+        <button data-tab="base" class="nav-tab active px-3 py-1.5 rounded-xl text-xs font-bold">🧊 Base 3D</button>
+        <button data-tab="p1" class="nav-tab px-3 py-1.5 rounded-xl text-xs font-bold">📈 P1 · Polarización</button>
+        <button data-tab="p2" class="nav-tab px-3 py-1.5 rounded-xl text-xs font-bold">🔀 P2 · 4 Configs</button>
+        <button data-tab="p3" class="nav-tab px-3 py-1.5 rounded-xl text-xs font-bold">📏 P3 · Ro y Ri</button>
+        <button data-tab="p4" class="nav-tab px-3 py-1.5 rounded-xl text-xs font-bold">🔺 P4 · AO + DAC</button>
+        <button data-tab="p5" class="nav-tab px-3 py-1.5 rounded-xl text-xs font-bold">🌊 P5 · AO Real</button>
+        <button data-tab="teoria" class="nav-tab px-3 py-1.5 rounded-xl text-xs font-bold">📚 Teoría y Fórmulas</button>
+        <button data-tab="quiz" class="nav-tab px-3 py-1.5 rounded-xl text-xs font-bold">🎓 Quiz</button>
       </nav>
     </header>
 
@@ -407,6 +408,34 @@
           <div id="p1-explain" class="p-3.5 rounded-xl bg-sky-500/10 border border-sky-500/30 text-xs space-y-1"></div>
         </div>
       </div>
+
+      <details class="glass-card p-3.5 text-xs group">
+        <summary class="font-black cursor-pointer flex items-center justify-between text-sky-500">
+          <span>📖 Teoría y Fórmulas Clave de P1 (Regiones del BJT, Recta de Carga y Medida de IC)</span>
+          <span class="text-[var(--muted-foreground)] font-mono">Tocar para abrir ▾</span>
+        </summary>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-3 mt-2.5 border-t border-[var(--border)]">
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="font-black text-emerald-500">1. Tres regiones del BJT NPN</div>
+            <div>• <b>Corte:</b> VBE &lt; 0.6 V → IB = 0, IC = 0, VCE ≈ VCC. No amplifica.</div>
+            <div>• <b>Activa (zona lineal):</b> VBE ≈ 0.7 V, IC = β·IB, VCE &gt; 0.2 V. ¡Única zona donde amplifica!</div>
+            <div>• <b>Saturación:</b> VCE ≈ 0.2 V, VC ≈ VE + 0.2 V. Aunque subas IB, IC ya no crece más.</div>
+          </div>
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="font-black text-sky-500">2. Recta de Carga CC y Punto Q</div>
+            <div class="font-mono p-1.5 rounded bg-slate-900 text-sky-300">VCC = IC·(RC + RE) + VCE</div>
+            <div>• <b>Corte (IC=0):</b> VCE,max = VCC (12 V).</div>
+            <div>• <b>Saturación (VCE≈0):</b> IC,sat = VCC / (RC + RE).</div>
+            <div>• <b>Punto Q óptimo:</b> VCEQ ≈ VCC/2 para máxima excursión simétrica sin recortar.</div>
+          </div>
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="font-black text-amber-500">3. Cómo medir IC sin romper nada</div>
+            <div class="font-mono p-1.5 rounded bg-slate-900 text-amber-300">IC = (VCC - VC) / RC · IE = VE / RE</div>
+            <div>• <b>Estabilidad con RE:</b> si sube la temperatura y β, aumenta IE → sube VE → baja VBE → frena IC (realimentación negativa en CC).</div>
+            <div>• <b>Truco examen:</b> mide siempre tensiones en <b>V DC</b> y aplica Ley de Ohm; nunca pongas el amperímetro en paralelo.</div>
+          </div>
+        </div>
+      </details>
     </section>
 
     <!-- ======================================================================= -->
@@ -469,6 +498,30 @@
           </div>
         </div>
       </div>
+
+      <details class="glass-card p-3.5 text-xs">
+        <summary class="font-black cursor-pointer flex items-center justify-between text-sky-500">
+          <span>📖 Teoría y Fórmulas Clave de P2 (Modelo Pequeña Señal y Efecto de C2)</span>
+          <span class="text-[var(--muted-foreground)] font-mono">Tocar para abrir ▾</span>
+        </summary>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-3 mt-2.5 border-t border-[var(--border)]">
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="font-black text-sky-500">Modelo Híbrido-π (CA)</div>
+            <div class="font-mono p-1.5 rounded bg-slate-900 text-sky-300">gm = IC / VT (VT ≈ 25 mV) · rπ = β / gm</div>
+            <div>En frecuencias medias (1–10 kHz), los condensadores grandes (10–100 µF) son <b>cortocircuitos</b> y +VCC equivale a <b>masa (0V)</b>.</div>
+          </div>
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="font-black text-emerald-500">Por qué C2 multiplica la ganancia</div>
+            <div class="font-mono p-1.5 rounded bg-slate-900 text-emerald-300">Sin C2: Av ≈ -RC/RE · Con C2: Av ≈ -gm·RC</div>
+            <div>C2 cortocircuita RE a masa en CA (sin cambiar el punto Q en CC). Con IC≈1 mA (gm≈40 mS), |Av| salta de ~2.7 a ~100, pero <b>Ri baja</b> y satura rápido.</div>
+          </div>
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="font-black text-purple-400">Efecto de carga (AvNL vs vo/vg)</div>
+            <div class="font-mono p-1.5 rounded bg-slate-900 text-purple-300">vi = vg · Ri / (Rg + Ri)</div>
+            <div>En <b>Base Común</b>, Ri ≈ 1/gm ≈ 25 Ω es tan baja que cae casi toda la señal en Rg (50 Ω): <b>vi &lt;&lt; vg</b>. Por eso siempre medimos vi en CH1 con la "T".</div>
+          </div>
+        </div>
+      </details>
     </section>
 
     <!-- ======================================================================= -->
@@ -512,6 +565,30 @@
           <div id="p3-controls" class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2.5 text-xs"></div>
         </div>
       </div>
+
+      <details class="glass-card p-3.5 text-xs">
+        <summary class="font-black cursor-pointer flex items-center justify-between text-sky-500">
+          <span>📖 Teoría y Fórmulas Clave de P3 (Caída en Bajas Frecuencias, Ro y Ri con Math)</span>
+          <span class="text-[var(--muted-foreground)] font-mono">Tocar para abrir ▾</span>
+        </summary>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-3 mt-2.5 border-t border-[var(--border)]">
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="font-black text-amber-500">Por qué baja Av a 100 / 500 Hz</div>
+            <div class="font-mono p-1.5 rounded bg-slate-900 text-amber-300">XC = 1 / (2·π·f·C)</div>
+            <div>A frecuencias bajas, la reactancia XC de C1, C2 y CE crece y dejan de ser cortocircuitos: forman filtros <b>paso alto</b> que atenúan y desfasan la señal.</div>
+          </div>
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="font-black text-sky-500">Fundamento de Ro (Regla de la mitad)</div>
+            <div class="font-mono p-1.5 rounded bg-slate-900 text-sky-300">vo = vo,vacío · Rp / (Ro + Rp)</div>
+            <div>Al ajustar el potenciómetro Rp hasta que <b>vo = vo,vacío / 2</b>, el divisor da exactamente <b>Rp = Ro</b>. Desconéctalo del circuito antes de medir Ω.</div>
+          </div>
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="font-black text-rose-400">Fundamento de Ri (Raux + Math)</div>
+            <div class="font-mono p-1.5 rounded bg-slate-900 text-rose-300">Ri = Raux · V2 / (V1 - V2) = Raux · CH2 / Math</div>
+            <div>Raux (10 kΩ) en serie mide la corriente de entrada <b>ii = V_Math / Raux</b> sin usar amperímetro AC. Con Raux=10k la traza roja <b>CH1 - CH2</b> da la tensión en Raux.</div>
+          </div>
+        </div>
+      </details>
     </section>
 
     <!-- ======================================================================= -->
@@ -618,6 +695,30 @@
           </table>
         </div>
       </div>
+
+      <details class="glass-card p-3.5 text-xs">
+        <summary class="font-black cursor-pointer flex items-center justify-between text-sky-500">
+          <span>📖 Teoría y Fórmulas Clave de P4 (Reglas del AO Ideal, Saturación y DAC Ponderado)</span>
+          <span class="text-[var(--muted-foreground)] font-mono">Tocar para abrir ▾</span>
+        </summary>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-3 mt-2.5 border-t border-[var(--border)]">
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="font-black text-emerald-500">2 Reglas de Oro del AO Ideal</div>
+            <div class="font-mono p-1.5 rounded bg-slate-900 text-emerald-300">1) i+ = i- = 0 · 2) v+ = v- (corto virtual)</div>
+            <div>Solo se cumplen si hay <b>realimentación negativa</b> (salida Pin 6 conectada a Pin 2 IN-) y el AO no está saturado.</div>
+          </div>
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="font-black text-sky-500">No Inversor, Inversor y Saturación</div>
+            <div class="font-mono p-1.5 rounded bg-slate-900 text-sky-300">No Inv: Av = 1 + R/R3 · Inv: Av = -R/R3</div>
+            <div>Con alimentación ±15V, la salida satura sobre <b>±13 V</b>. El <b>OFFSET</b> desplaza el nivel medio <b>Vo,DC = Av · Voff</b> (¡por eso acoplamiento CC!).</div>
+          </div>
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="font-black text-yellow-500">Sumador Ponderado (DAC 3 bits)</div>
+            <div class="font-mono p-1.5 rounded bg-slate-900 text-yellow-300">Vo = -R · (V3/R3 + V2/R2 + V1/R1)</div>
+            <div>Al elegir R3=1.1k, R2=2.2k, R1=4.4k (relación 1:2:4) y R≈0.88k con 5V, cada bit aporta <b>-4V, -2V y -1V</b> → salida exacta de 0V a -7V.</div>
+          </div>
+        </div>
+      </details>
     </section>
 
     <!-- ======================================================================= -->
@@ -668,10 +769,272 @@
           <div id="p5-controls" class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2.5 text-xs"></div>
         </div>
       </div>
+
+      <details class="glass-card p-3.5 text-xs">
+        <summary class="font-black cursor-pointer flex items-center justify-between text-sky-500">
+          <span>📖 Teoría y Fórmulas Clave de P5 (Slew Rate, Producto GBW = fT y Filtro Paso Banda)</span>
+          <span class="text-[var(--muted-foreground)] font-mono">Tocar para abrir ▾</span>
+        </summary>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-3 mt-2.5 border-t border-[var(--border)]">
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="font-black text-rose-400">Slew Rate (SR) y Distorsión Triangular</div>
+            <div class="font-mono p-1.5 rounded bg-slate-900 text-rose-300">SR = ΔV / Δt · fp = SR / (2·π·Vp)</div>
+            <div>Límite físico de velocidad de subida (≈0.5 V/µs en LM741). Si una senoidal exige más pendiente que SR (<b>2π·f·Vp &gt; SR</b>), se deforma en <b>onda triangular</b>.</div>
+          </div>
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="font-black text-sky-500">Producto Ganancia · Ancho de Banda</div>
+            <div class="font-mono p-1.5 rounded bg-slate-900 text-sky-300">|Av0| · fc ≈ fT (≈ 1 MHz en LM741)</div>
+            <div>Cuanta más ganancia pides al AO, menor es su frecuencia de corte <b>fc</b> (punto de -3 dB donde <b>Vo = 0.707 · Vo,banda</b>). Mídela con Vo pequeña para evitar SR.</div>
+          </div>
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="font-black text-emerald-500">Filtro Activo Paso Banda (Inversor)</div>
+            <div class="font-mono p-1.5 rounded bg-slate-900 text-emerald-300">fci = 1/(2πR1C1) · fcs = 1/(2πR2C2)</div>
+            <div><b>C1</b> en serie bloquea CC y bajas frecuencias (paso alto, fci≈106 Hz). <b>C2</b> en paralelo con R2 atenúa altas frecuencias (paso bajo, fcs≈32 kHz).</div>
+          </div>
+        </div>
+      </details>
     </section>
 
     <!-- ======================================================================= -->
-    <!-- TAB 6: QUIZ INTERACTIVO DE EXAMEN                                       -->
+    <!-- TAB 6: TEORÍA COMPLETA, FÓRMULAS Y DIAGNÓSTICO DE EXAMEN                -->
+    <!-- ======================================================================= -->
+    <section id="tab-teoria" class="tab-panel hidden space-y-4">
+      <div class="glass-card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-black">📚 Chuleta Visual de Teoría, Fórmulas y Preguntas de Examen</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Todo el porqué físico, las ecuaciones clave y cómo diagnosticar fallos reales en el laboratorio (CLEC · ETSIT UPV).</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="th-filters">
+            <button data-th="all" class="th-fbtn seg-btn active px-2.5 py-1 rounded-lg text-xs font-bold">🌐 Todo</button>
+            <button data-th="eq"  class="th-fbtn seg-btn px-2.5 py-1 rounded-lg text-xs font-bold">⚡ Equipos</button>
+            <button data-th="bjt" class="th-fbtn seg-btn px-2.5 py-1 rounded-lg text-xs font-bold">📈 BJT (P1-P3)</button>
+            <button data-th="ao"  class="th-fbtn seg-btn px-2.5 py-1 rounded-lg text-xs font-bold">🔺 AO (P4-P5)</button>
+            <button data-th="dbg" class="th-fbtn seg-btn px-2.5 py-1 rounded-lg text-xs font-bold">🛠️ Fallos y Trampas</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BLOQUE 1: FUNDAMENTOS DE EQUIPOS Y MEDIDAS -->
+      <div class="th-sec space-y-3" data-thcat="eq">
+        <h3 class="text-sm font-black px-1">⚡ 1. Teoría Esencial de Equipos e Instrumentación (Sirve para las 5 Prácticas)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+          <div class="glass-card p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-sky-500">Masa Común (0 V) y Bucles</span>
+              <span class="font-mono text-[var(--muted-foreground)]">CRÍTICO</span>
+            </div>
+            <p>Las tensiones siempre son <b>diferencias respecto a una referencia (0 V)</b>. La fuente DC, el generador HAMEG y el osciloscopio Tektronix deben compartir la <b>borna NEGRA</b>.</p>
+            <div class="p-2 rounded-lg bg-amber-500/10 border border-amber-500/30"><b>⚠️ Caso DAC (P4):</b> el canal CH3 (5 V) está aislado internamente de CH1/CH2. Si no puenteas <b>-CH3 a la borna negra</b>, el circuito no ve los 5 V.</div>
+          </div>
+
+          <div class="glass-card p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-emerald-500">Acoplamiento CA (AC) vs CC (DC)</span>
+              <span class="font-mono text-[var(--muted-foreground)]">TEKTRONIX</span>
+            </div>
+            <p>• <b>Modo CC (DC):</b> muestra la señal completa (<b>componente continua + alterna</b>). Obligatorio en <b>P1</b> (ver VC y VE), <b>P4</b> (ver OFFSET y saturación ±13V) y <b>P5</b>.</p>
+            <p>• <b>Modo CA (AC):</b> intercala un condensador interno que <b>bloquea la continua</b> y centra la onda en 0 V. Ideal en <b>P2 y P3</b> para hacer zoom a señales pequeñas (20 mVpp) encima de 5 V de continua.</p>
+          </div>
+
+          <div class="glass-card p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-yellow-500">Sonda 1X, Conector "T" y Rg = 50 Ω</span>
+              <span class="font-mono text-[var(--muted-foreground)]">HAMEG + TEK</span>
+            </div>
+            <p>• <b>Sonda 1X:</b> los cables BNC-banana no atenúan. Si el canal está en 10X, el osciloscopio multiplica tus medidas por 10.</p>
+            <p>• <b>¿Por qué usar la "T" BNC?</b> El generador tiene impedancia interna <b>Rg = 50 Ω</b>. Si tu circuito tiene Ri baja (ej. Base Común), la tensión real que entra (<b>vi</b>) es menor que la que marca el generador (<b>vg</b>). Con la "T" mides <b>vi real en CH1</b>.</p>
+          </div>
+
+          <div class="glass-card p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-red-500">Fuente Simétrica ±15 V (Modo SER)</span>
+              <span class="font-mono text-[var(--muted-foreground)]">RS-D3305P</span>
+            </div>
+            <div class="hw-chassis p-2 text-center font-mono text-slate-200">+CH1 (+15V) ── [-CH1 ≡ +CH2 = 0V] ── -CH2 (-15V)</div>
+            <p>Al pulsar <b>SER</b>, la fuente conecta internamente -CH1 con +CH2 creando el punto medio 0 V. Así con un solo mando ajustas <b>+15 V (Rojo)</b> y <b>-15 V (Verde)</b> simétricos.</p>
+          </div>
+
+          <div class="glass-card p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-purple-400">Promedio 16 y Medidas Sin Ruido</span>
+              <span class="font-mono text-[var(--muted-foreground)]">ACQUIRE</span>
+            </div>
+            <p>Cuando mides ganancias altas (<b>EC con C2: vi = 20 mVpp</b>) o <b>Math (CH1 - CH2)</b> en P3, el ruido de 50 Hz hace bailar la lectura de Amplitud.</p>
+            <div class="p-2 rounded-lg bg-sky-500/10 border border-sky-500/30"><b>Solución:</b> pulsa <b>Acquire → Promedio → 16</b>. El ruido aleatorio se cancela y la onda queda limpia como un dibujo.</div>
+          </div>
+
+          <div class="glass-card p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-sky-500">Multímetro: V DC, Ω y Regla de Oro</span>
+              <span class="font-mono text-[var(--muted-foreground)]">SEGURIDAD</span>
+            </div>
+            <p>• <b>Tensión (V DC):</b> se mide en <b>paralelo</b> con la fuente encendida (negro en borna 0V, rojo en el nodo).</p>
+            <p>• <b>Resistencia (Ω):</b> se mide siempre con el componente <b>fuera de tensión / desconectado</b> (ej. el potenciómetro tras medir Ro en P3).</p>
+            <p>• <b>Corriente (I):</b> calcula <b>I = V / R</b> midiendo tensión en una resistencia conocida; evita el modo amperímetro salvo indicación expresa.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- BLOQUE 2: TEORÍA BJT (P1, P2, P3) -->
+      <div class="th-sec space-y-3" data-thcat="bjt">
+        <h3 class="text-sm font-black px-1">📈 2. Teoría Completa de Transistores BJT (Prácticas 1, 2 y 3)</h3>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 text-xs">
+          <div class="lg:col-span-5 glass-card p-4 space-y-2.5">
+            <div class="font-black text-sky-500 text-sm">Fórmulas Fundamentales BJT (CC y CA)</div>
+            <div class="hw-chassis p-3 font-mono text-slate-200 space-y-1.5">
+              <div><span class="text-emerald-400">Thévenin Base:</span> VTH = VCC·R2/(R1+R2) · RTH = R1||R2</div>
+              <div><span class="text-emerald-400">Corriente Base:</span> IB = (VTH - 0.7) / (RTH + (β+1)·RE)</div>
+              <div><span class="text-sky-400">Recta de Carga:</span> VCE = VCC - IC·(RC + RE)</div>
+              <div><span class="text-yellow-400">Híbrido-π CA:</span> gm = IC / 25mV · rπ = β / gm</div>
+              <div><span class="text-rose-400">Medida Ro (P3):</span> vo = vo,vacío/2 ⇒ Ro = Rp</div>
+              <div><span class="text-rose-400">Medida Ri (P3):</span> Ri = Raux · V(CH2) / V(Math)</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1">
+              <div class="font-bold">🎯 Recorte asimétrico al subir vi (Pregunta típica):</div>
+              <div>• Si <b>Q está cerca de Corte</b> (VCE alto, IC baja) → recorta primero el <b>pico superior</b> (en EC).</div>
+              <div>• Si <b>Q está cerca de Saturación</b> (VCE bajo, IC alta) → recorta primero el <b>pico inferior</b> (en EC).</div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 glass-card p-4 space-y-2.5 overflow-x-auto">
+            <div class="font-black text-sky-500 text-sm">Tabla Comparativa de las 4 Configuraciones BJT (Práctica 2)</div>
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] font-mono">
+                  <th class="py-2 pr-2">Configuración</th>
+                  <th class="py-2 pr-2">Entrada / Salida</th>
+                  <th class="py-2 pr-2">Ganancia Av</th>
+                  <th class="py-2 pr-2">Fase</th>
+                  <th class="py-2 pr-2">Ri</th>
+                  <th class="py-2">Ro / Uso típico</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--border)]">
+                <tr>
+                  <td class="py-2 pr-2 font-bold text-emerald-500">Colector Común (CC)</td>
+                  <td class="py-2 pr-2">Base → Emisor</td>
+                  <td class="py-2 pr-2 font-mono">≈ +1 (+0.98)</td>
+                  <td class="py-2 pr-2">0° (en fase)</td>
+                  <td class="py-2 pr-2 font-bold text-emerald-500">Muy alta</td>
+                  <td class="py-2">Muy baja · <b>Adaptador de impedancias</b></td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2 font-bold text-sky-500">Emisor Común SIN C2</td>
+                  <td class="py-2 pr-2">Base → Colector</td>
+                  <td class="py-2 pr-2 font-mono">≈ -RC / RE (-2.7)</td>
+                  <td class="py-2 pr-2">180° (invierte)</td>
+                  <td class="py-2 pr-2">Alta</td>
+                  <td class="py-2">≈ RC · Ganancia estable, no depende de β</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2 font-bold text-amber-500">Emisor Común CON C2</td>
+                  <td class="py-2 pr-2">Base → Colector</td>
+                  <td class="py-2 pr-2 font-mono">≈ -gm·RC (-100)</td>
+                  <td class="py-2 pr-2">180° (invierte)</td>
+                  <td class="py-2 pr-2">Media (R1||R2||rπ)</td>
+                  <td class="py-2">≈ RC · <b>Máxima amplificación de tensión</b></td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2 font-bold text-purple-400">Base Común (BC)</td>
+                  <td class="py-2 pr-2">Emisor → Colector</td>
+                  <td class="py-2 pr-2 font-mono">≈ +gm·RC (+100)</td>
+                  <td class="py-2 pr-2">0° (en fase)</td>
+                  <td class="py-2 pr-2 font-bold text-rose-400">Muy baja (≈1/gm)</td>
+                  <td class="py-2">≈ RC · Alta frecuencia (vi &lt;&lt; vg por Rg=50Ω)</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="p-2.5 rounded-xl bg-sky-500/10 border border-sky-500/30">
+              <b>💡 Truco de memoria:</b> el terminal «común» es el que está a masa en CA (Colector en CC, Emisor en EC, Base en BC). Solo <b>Emisor Común invierte la fase 180°</b>.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BLOQUE 3: TEORÍA OPERACIONALES (P4 y P5) -->
+      <div class="th-sec space-y-3" data-thcat="ao">
+        <h3 class="text-sm font-black px-1">🔺 3. Teoría Completa de Amplificadores Operacionales (Prácticas 4 y 5)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="glass-card p-4 space-y-2.5">
+            <div class="font-black text-emerald-500 text-sm">P4 · AO Ideal (TL081), Offset y DAC 3 bits</div>
+            <div class="hw-chassis p-3 font-mono text-slate-200 space-y-1.5">
+              <div><span class="text-emerald-400">No Inversor:</span> Vo = (1 + R/R3) · Vi · Ri → ∞</div>
+              <div><span class="text-sky-400">Inversor:</span> Vo = -(R/R3) · Vi · Ri = R3 (masa virtual)</div>
+              <div><span class="text-amber-400">Con OFFSET:</span> Vo(t) = Av · (vi(t) + Voffset)</div>
+              <div><span class="text-yellow-400">DAC 3 bits:</span> Vo = -R · (V3/1.1k + V2/2.2k + V1/4.4k)</div>
+            </div>
+            <p><b>¿Por qué satura a ±13 V y no a ±15 V?</b> Los transistores internos de la etapa de salida del TL081 / LM741 necesitan ~1.5–2 V de margen respecto a los carriles ±VCC para funcionar.</p>
+            <p><b>Pinout vital DIP-8 (TL081 y LM741 idénticos):</b> Pin 2 = IN(-), Pin 3 = IN(+), <b>Pin 4 = -15V (Verde)</b>, <b>Pin 6 = Vo (Azul)</b>, <b>Pin 7 = +15V (Rojo)</b>.</p>
+          </div>
+
+          <div class="glass-card p-4 space-y-2.5">
+            <div class="font-black text-rose-400 text-sm">P5 · AO Real (LM741): Slew Rate, fT y Filtro Activo</div>
+            <div class="hw-chassis p-3 font-mono text-slate-200 space-y-1.5">
+              <div><span class="text-rose-400">Slew Rate:</span> SR = ΔV / Δt ≈ 0.5 V/µs (LM741)</div>
+              <div><span class="text-amber-400">Frec. máx sin SR:</span> fp = SR / (2·π·Vp)</div>
+              <div><span class="text-sky-400">Ganancia·BW:</span> |Av0| · fc = fT ≈ 1 MHz</div>
+              <div><span class="text-emerald-400">Corte (-3 dB):</span> |Av(fc)| = 0.707 · |Av0|</div>
+              <div><span class="text-purple-300">Paso Banda:</span> fci = 1/(2πR1C1) · fcs = 1/(2πR2C2)</div>
+            </div>
+            <p><b>Diferencia entre limitación por BW (fc) y por Slew Rate (SR):</b></p>
+            <p>• <b>Ancho de banda (fc):</b> efecto <b>lineal</b> (independiente de la amplitud) — la senoidal solo reduce su amplitud (0.707) pero <b>sigue siendo senoidal pura</b>.</p>
+            <p>• <b>Slew Rate (SR):</b> efecto <b>no lineal</b> (depende de la amplitud Vp) — la senoidal grande se convierte en <b>onda triangular</b>.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- BLOQUE 4: DIAGNÓSTICO DE FALLOS Y PREGUNTAS TRAMPA -->
+      <div class="th-sec space-y-3" data-thcat="dbg">
+        <h3 class="text-sm font-black px-1">🛠️ 4. Diagnóstico Rápido en el Examen («Si ves esto, haz esto»)</h3>
+        <div class="glass-card p-4 overflow-x-auto text-xs">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] font-mono">
+                <th class="py-2 pr-3">Síntoma en el Osciloscopio / Multímetro</th>
+                <th class="py-2 pr-3">Causa más probable</th>
+                <th class="py-2">Solución inmediata</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border)]">
+              <tr>
+                <td class="py-2 pr-3 font-bold text-rose-400">Señal plana a +13 V o -13 V en AO (P4/P5)</td>
+                <td class="py-2 pr-3">Falta realimentación negativa o Pin 4/Pin 7 al revés</td>
+                <td class="py-2">Apaga fuente, revisa que R una <b>Pin 6 con Pin 2</b> y comprueba +15V en Pin 7 y -15V en Pin 4.</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3 font-bold text-amber-500">El OFFSET no mueve la onda en pantalla (P4)</td>
+                <td class="py-2 pr-3">Osciloscopio en acoplamiento <b>CA (AC)</b></td>
+                <td class="py-2">Cambia CH1 y CH2 a acoplamiento <b>CC (DC)</b> para ver el desplazamiento vertical.</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3 font-bold text-yellow-500">El DAC marca 0.00 V o valores raros (P4)</td>
+                <td class="py-2 pr-3">Canal CH3 (5 V) sin referencia a masa común</td>
+                <td class="py-2">Conecta un cable negro desde <b>-CH3 a la borna NEGRA (0V)</b>.</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3 font-bold text-sky-500">Al buscar fc la onda se vuelve triangular (P5)</td>
+                <td class="py-2 pr-3">Has entrado en limitación por <b>Slew Rate</b></td>
+                <td class="py-2">Baja la amplitud de entrada Vi (deja Vo ≈ 2 Vpp) y repite la búsqueda de 0.707·Vo.</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3 font-bold text-purple-400">Medida 10 veces mayor de lo esperado</td>
+                <td class="py-2 pr-3">Atenuación de sonda en <b>10X</b> en Tektronix</td>
+                <td class="py-2">Entra al menú del canal (CH1/CH2) → Sonda → pon <b>1X</b>.</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3 font-bold text-emerald-500">En P1 el BJT no amplifica (VC = 12 V fijo)</td>
+                <td class="py-2 pr-3">Transistor en <b>Corte</b> o BC547B girado 180°</td>
+                <td class="py-2">Sube R2 (potenciómetro) y revisa cara plana del BC547B: <b>1:C · 2:B · 3:E</b>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TAB 7: QUIZ INTERACTIVO DE EXAMEN                                       -->
     <!-- ======================================================================= -->
     <section id="tab-quiz" class="tab-panel hidden">
       <div class="max-w-3xl mx-auto glass-card p-5 space-y-4">
@@ -2510,6 +2873,19 @@ function renderQuiz() {
     nxt.onclick = () => { qIdx++; qAnswered = false; renderQuiz(); };
   }));
 }
+
+/* ============================================================================
+   THEORY TAB TOPIC FILTERS
+   ============================================================================ */
+document.querySelectorAll('#th-filters .th-fbtn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const cat = btn.dataset.th;
+    document.querySelectorAll('#th-filters .th-fbtn').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('#tab-teoria .th-sec').forEach(sec => {
+      sec.classList.toggle('hidden', cat !== 'all' && sec.dataset.thcat !== cat);
+    });
+  });
+});
 
 /* ============================================================================
    INIT & ANIMATION LOOP
