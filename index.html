@@ -1,0 +1,2533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#070e1d" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230284c7'/><text x='32' y='43' text-anchor='middle' fill='white' font-family='sans-serif' font-size='28' font-weight='bold'>CE</text></svg>" />
+  <title>CE Lab Studio Pro — Guía 3D/2D CLEC (ETSIT UPV)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f1f5f9;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --muted-foreground: #475569;
+      --border: #cbd5e1;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #070d1b;
+        --foreground: #f1f5f9;
+        --card: #0f172a;
+        --muted-foreground: #94a3b8;
+        --border: #1e293b;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(14, 165, 233, 0.10), transparent 38%),
+        radial-gradient(circle at 88% 8%, rgba(99, 102, 241, 0.09), transparent 40%);
+    }
+    .glass-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+    }
+    .nav-tab {
+      position: relative;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+    }
+    .nav-tab:hover {
+      border-color: rgba(56, 189, 248, 0.7);
+      transform: translateY(-1px);
+    }
+    .nav-tab.active {
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+      color: #ffffff;
+      border-color: #38bdf8;
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35), inset 0 1px 0 rgba(255,255,255,0.25);
+    }
+    .seg-btn {
+      transition: all 0.16s ease;
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+    }
+    .seg-btn:hover { border-color: #38bdf8; }
+    .seg-btn.active {
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+      color: #ffffff;
+      border-color: #38bdf8;
+      box-shadow: 0 3px 12px rgba(14, 165, 233, 0.32);
+    }
+    .step-tile {
+      transition: all 0.18s ease;
+      border: 1px solid var(--border);
+      background: var(--card);
+      cursor: pointer;
+    }
+    .step-tile:hover { border-color: #38bdf8; transform: translateY(-1px); }
+    .step-tile.active {
+      border-color: #0ea5e9;
+      box-shadow: 0 0 0 1px #0ea5e9, 0 6px 18px rgba(14, 165, 233, 0.16);
+    }
+    .hw-chassis {
+      background: radial-gradient(circle at 50% 0%, #13213c 0%, #070d1b 75%);
+      border: 1px solid #263a5e;
+      border-radius: 16px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 14px 36px rgba(2, 6, 23, 0.42);
+    }
+    .hud-chip {
+      background: rgba(7, 13, 27, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #e2e8f0;
+      backdrop-filter: blur(8px);
+    }
+    .led-red {
+      background: #180609;
+      color: #ff4d5e;
+      text-shadow: 0 0 12px rgba(255, 77, 94, 0.75);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      border: 1px solid rgba(255, 77, 94, 0.35);
+    }
+    .hotspot { cursor: pointer; transition: filter 0.15s ease; }
+    .hotspot:hover { filter: brightness(1.22); }
+    .pulse-dot {
+      width: 8px; height: 8px; border-radius: 999px; background: #10b981;
+      box-shadow: 0 0 10px #10b981;
+      display: inline-block;
+    }
+    canvas { display: block; touch-action: none; }
+    input[type="range"] { cursor: pointer; accent-color: #0ea5e9; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3 space-y-4">
+
+    <!-- ===================== FUTURISTIC STUDIO HEADER ===================== -->
+    <header class="glass-card px-4 py-3 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-600 flex items-center justify-center text-white font-black text-base shadow-lg shadow-blue-500/30 border border-white/20">
+            CE
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-base sm:text-lg font-black tracking-tight">CE Lab Studio Pro</h1>
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+                <span class="pulse-dot"></span> Simulación 3D + 2D en Vivo
+              </span>
+              <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-500 border border-sky-500/30">ETSIT · UPV</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">Estación 3D de alta definición, mapas de protoboard, paneles reales y osciloscopios interactivos.</p>
+          </div>
+        </div>
+
+        <!-- Compact Color Key -->
+        <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+          <span class="px-2 py-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)] inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-neutral-900 border border-neutral-400"></span>0V</span>
+          <span class="px-2 py-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)] inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>+VCC</span>
+          <span class="px-2 py-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)] inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>-VCC</span>
+          <span class="px-2 py-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)] inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span>CH1</span>
+          <span class="px-2 py-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)] inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>CH2</span>
+        </div>
+      </div>
+
+      <!-- Main Navigation -->
+      <nav id="main-tabs" class="flex flex-wrap gap-1.5 pt-2.5 border-t border-[var(--border)]">
+        <button data-tab="base" class="nav-tab active px-3.5 py-1.5 rounded-xl text-xs font-bold">🧊 Base 3D y Equipos</button>
+        <button data-tab="p1" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs font-bold">📈 P1 · Polarización</button>
+        <button data-tab="p2" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs font-bold">🔀 P2 · 4 Configs</button>
+        <button data-tab="p3" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs font-bold">📏 P3 · Ro y Ri</button>
+        <button data-tab="p4" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs font-bold">🔺 P4 · AO + DAC</button>
+        <button data-tab="p5" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs font-bold">🌊 P5 · AO Real</button>
+        <button data-tab="quiz" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs font-bold">🎓 Quiz Examen</button>
+      </nav>
+    </header>
+
+    <!-- ======================================================================= -->
+    <!-- TAB 0: BASE COMÚN — HIGH-DETAIL 3D WORKSTATION + GEAR PANELS + PINOUTS  -->
+    <!-- ======================================================================= -->
+    <section id="tab-base" class="tab-panel space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- 3D High-Detail Lab Workstation -->
+        <div class="lg:col-span-8 glass-card p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-black tracking-tight">🧊 Estación de Laboratorio 3D (Libre 360°)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Izq: Rotar 360° · Der / Shift / ✋: Mover libre · Rueda: Zoom · WASD / Flechas</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button data-m3d="bjt" class="m3d-btn seg-btn active px-2.5 py-1 rounded-lg text-xs font-bold">BJT (P1-P3)</button>
+              <button data-m3d="ao" class="m3d-btn seg-btn px-2.5 py-1 rounded-lg text-xs font-bold">AO ±15V (P4-P5)</button>
+              <button data-m3d="dac" class="m3d-btn seg-btn px-2.5 py-1 rounded-lg text-xs font-bold">DAC +5V (P4)</button>
+              <button data-m3d="ri" class="m3d-btn seg-btn px-2.5 py-1 rounded-lg text-xs font-bold">Medir Ri (P3)</button>
+            </div>
+          </div>
+
+          <div class="relative hw-chassis overflow-hidden select-none">
+            <canvas id="canvas3d" tabindex="0" class="w-full h-[390px] sm:h-[430px] cursor-grab active:cursor-grabbing outline-none touch-none"></canvas>
+
+            <!-- Top HUD -->
+            <div class="absolute top-2.5 left-2.5 right-2.5 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none">
+              <div class="flex flex-wrap gap-1.5">
+                <span id="hud3d-mode" class="hud-chip text-xs font-bold px-2.5 py-1 rounded-lg border-sky-400/50 text-sky-200">BJT Simple (P1-P3)</span>
+                <span id="hud3d-focus" class="hud-chip text-xs font-semibold px-2.5 py-1 rounded-lg">Todos los cables</span>
+              </div>
+              <div class="flex items-center gap-1 pointer-events-auto">
+                <button id="ctrl-orbit" title="Arrastrar para rotar 360°" class="hud-chip border-sky-400 text-sky-300 text-xs font-bold px-2 py-1 rounded-lg cursor-pointer">🔄 Rotar</button>
+                <button id="ctrl-pan"   title="Arrastrar para desplazar la cámara" class="hud-chip hover:border-sky-400 text-xs font-bold px-2 py-1 rounded-lg cursor-pointer">✋ Mover</button>
+                <button id="ctrl-spin"  title="Rotación automática 360°" class="hud-chip hover:border-sky-400 text-xs font-bold px-2 py-1 rounded-lg cursor-pointer">🔁 360°</button>
+                <span id="hud3d-zoom" class="hud-chip text-xs font-mono px-2 py-1 rounded-lg text-slate-300 hidden sm:inline-block">1.4×</span>
+              </div>
+            </div>
+
+            <!-- Bottom Camera Controls -->
+            <div class="absolute bottom-2.5 left-2.5 right-2.5 flex flex-wrap items-center justify-between gap-1">
+              <div class="flex flex-wrap gap-1">
+                <button id="cam-bench" class="hud-chip hover:border-sky-400 text-xs font-bold px-2 py-1 rounded-lg cursor-pointer">🖥️ Completo</button>
+                <button id="cam-board" class="hud-chip hover:border-sky-400 text-xs font-bold px-2 py-1 rounded-lg cursor-pointer">🔬 Placa</button>
+                <button id="cam-chip"  class="hud-chip hover:border-sky-400 text-xs font-bold px-2 py-1 rounded-lg cursor-pointer">🧩 Chip</button>
+                <button id="cam-gear"  class="hud-chip hover:border-sky-400 text-xs font-bold px-2 py-1 rounded-lg cursor-pointer">🎛️ Equipos</button>
+                <button id="cam-back"  class="hud-chip hover:border-sky-400 text-xs font-bold px-2 py-1 rounded-lg cursor-pointer">🔄 Trasera</button>
+                <button id="cam-top"   class="hud-chip hover:border-sky-400 text-xs font-bold px-2 py-1 rounded-lg cursor-pointer">⬇️ Cenital</button>
+              </div>
+              <div class="flex gap-1">
+                <button id="cam-zin"   title="Acercar" class="hud-chip hover:border-sky-400 text-xs font-black px-2 py-1 rounded-lg cursor-pointer">＋</button>
+                <button id="cam-zout"  title="Alejar"  class="hud-chip hover:border-sky-400 text-xs font-black px-2 py-1 rounded-lg cursor-pointer">－</button>
+                <button id="cam-reset" title="Resetear cámara (R)" class="hud-chip hover:border-sky-400 text-xs font-black px-2 py-1 rounded-lg cursor-pointer">↺</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cable Inspector Panel -->
+        <div class="lg:col-span-4 glass-card p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-2.5">
+            <div>
+              <h2 class="text-sm font-black">🔌 Inspector de Cableado (Toca un cable)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Al tocar un cable, el 3D lo ilumina en neón y te marca con etiquetas exactas el <b>ORIGEN</b> y el <b>DESTINO</b>.</p>
+            </div>
+            <div id="cable-inspector-list" class="space-y-1.5"></div>
+          </div>
+          <div id="cable-detail-box" class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs space-y-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Realistic Clickable Front Panels of the 4 Lab Instruments -->
+      <div class="glass-card p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-black">🎛️ Paneles Reales del Laboratorio — Pulsa Cualquier Botón o Conector</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Conoce los controles exactos de la Fuente, Generador, Osciloscopio y Multímetro antes de sentarte al examen.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button data-gear="psu" class="gear-btn seg-btn active px-3 py-1.5 rounded-lg text-xs font-bold">1. Fuente RS-D3305P</button>
+            <button data-gear="gen" class="gear-btn seg-btn px-3 py-1.5 rounded-lg text-xs font-bold">2. Generador HAMEG</button>
+            <button data-gear="osc" class="gear-btn seg-btn px-3 py-1.5 rounded-lg text-xs font-bold">3. Osciloscopio Tektronix</button>
+            <button data-gear="dmm" class="gear-btn seg-btn px-3 py-1.5 rounded-lg text-xs font-bold">4. Multímetro</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <div id="gear-svg-wrap" class="lg:col-span-7 hw-chassis p-3 flex items-center"></div>
+          <div id="gear-info-wrap" class="lg:col-span-5 bg-[var(--background)] border border-[var(--border)] rounded-2xl p-4 flex flex-col justify-between space-y-3 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- High-Detail Component Guide (4 Cards) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="glass-card p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black">Transistor BC547B (TO-92)</span>
+            <span class="text-xs font-mono text-sky-500 font-bold">P1 · P2 · P3</span>
+          </div>
+          <svg viewBox="0 0 240 105" class="w-full h-28 rounded-xl bg-[#070e1d] border border-slate-700">
+            <defs><linearGradient id="gTo92" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#334155"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>
+            <path d="M58,14 L182,14 A62,24 0 0,1 182,52 L58,52 Z" fill="url(#gTo92)" stroke="#64748b" stroke-width="2"/>
+            <rect x="58" y="14" width="124" height="10" fill="#475569"/>
+            <text x="120" y="42" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="bold">BC547B (Cara plana)</text>
+            <line x1="78" y1="52" x2="78" y2="82" stroke="#facc15" stroke-width="4" stroke-linecap="round"/>
+            <line x1="120" y1="52" x2="120" y2="82" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+            <line x1="162" y1="52" x2="162" y2="82" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
+            <text x="78" y="99" text-anchor="middle" fill="#facc15" font-size="12" font-weight="bold">1: C</text>
+            <text x="120" y="99" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="bold">2: B</text>
+            <text x="162" y="99" text-anchor="middle" fill="#10b981" font-size="12" font-weight="bold">3: E</text>
+          </svg>
+          <p class="text-xs text-[var(--muted-foreground)]">Mirando la <b>cara plana</b>: izquierda = Colector, centro = Base, derecha = Emisor. Pincha en <b>3 filas seguidas</b> sin abrir patas.</p>
+        </div>
+
+        <div class="glass-card p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black">AO TL081 / LM741 (DIP-8)</span>
+            <span class="text-xs font-mono text-emerald-500 font-bold">P4 · P5</span>
+          </div>
+          <svg viewBox="0 0 240 105" class="w-full h-28 rounded-xl bg-[#070e1d] border border-slate-700">
+            <rect x="82" y="10" width="76" height="84" rx="6" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+            <path d="M108,10 A12,12 0 0,0 132,10" fill="#070e1d" stroke="#94a3b8" stroke-width="2"/>
+            <circle cx="94" cy="22" r="3.5" fill="#94a3b8"/>
+            <text x="120" y="56" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="bold">741 / 081</text>
+            <!-- 8 metal pins -->
+            <rect x="70" y="19" width="12" height="5" fill="#94a3b8"/><text x="64" y="25" text-anchor="end" fill="#64748b" font-size="12">1 NC</text>
+            <rect x="70" y="39" width="12" height="5" fill="#facc15"/><text x="64" y="45" text-anchor="end" fill="#facc15" font-size="12" font-weight="bold">2 IN(-)</text>
+            <rect x="70" y="59" width="12" height="5" fill="#facc15"/><text x="64" y="65" text-anchor="end" fill="#facc15" font-size="12" font-weight="bold">3 IN(+)</text>
+            <rect x="70" y="79" width="12" height="5" fill="#10b981"/><text x="64" y="85" text-anchor="end" fill="#10b981" font-size="12" font-weight="bold">4 -15V</text>
+            <rect x="158" y="19" width="12" height="5" fill="#94a3b8"/><text x="176" y="25" fill="#64748b" font-size="12">8 NC</text>
+            <rect x="158" y="39" width="12" height="5" fill="#ef4444"/><text x="176" y="45" fill="#ef4444" font-size="12" font-weight="bold">7 +15V</text>
+            <rect x="158" y="59" width="12" height="5" fill="#38bdf8"/><text x="176" y="65" fill="#38bdf8" font-size="12" font-weight="bold">6 Vo</text>
+            <rect x="158" y="79" width="12" height="5" fill="#94a3b8"/><text x="176" y="85" fill="#64748b" font-size="12">5 NC</text>
+          </svg>
+          <p class="text-xs text-[var(--muted-foreground)]">Móntalo <b>cruzando el surco central</b> con la muesca arriba. Comprueba siempre Pin 7 (+15V Rojo) y Pin 4 (-15V Verde).</p>
+        </div>
+
+        <div class="glass-card p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black">Condensador Electrolítico</span>
+            <span class="text-xs font-mono text-sky-500 font-bold">P2 · P3</span>
+          </div>
+          <svg viewBox="0 0 240 105" class="w-full h-28 rounded-xl bg-[#070e1d] border border-slate-700">
+            <rect x="66" y="12" width="108" height="50" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+            <rect x="142" y="12" width="24" height="50" fill="#cbd5e1"/>
+            <text x="154" y="42" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="bold">-</text>
+            <text x="104" y="42" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="bold">100 µF</text>
+            <line x1="94" y1="62" x2="94" y2="96" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
+            <line x1="150" y1="62" x2="150" y2="84" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+            <text x="82" y="92" text-anchor="end" fill="#ef4444" font-size="12" font-weight="bold">+ Mayor DC</text>
+            <text x="160" y="88" fill="#94a3b8" font-size="12" font-weight="bold">- 0V / Gen</text>
+          </svg>
+          <p class="text-xs text-[var(--muted-foreground)]"><b>Pata + (larga)</b> al nodo con más tensión DC (Base, Emisor o Colector). <b>Franja -</b> a masa o al generador.</p>
+        </div>
+
+        <div class="glass-card p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black">Potenciómetro (10 kΩ)</span>
+            <span class="text-xs font-mono text-amber-500 font-bold">P1 · P3 · P4</span>
+          </div>
+          <svg viewBox="0 0 240 105" class="w-full h-28 rounded-xl bg-[#070e1d] border border-slate-700">
+            <rect x="74" y="10" width="92" height="50" rx="6" fill="#0284c7" stroke="#38bdf8" stroke-width="2"/>
+            <circle cx="120" cy="35" r="15" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+            <line x1="109" y1="35" x2="131" y2="35" stroke="#451a03" stroke-width="3.5"/>
+            <line x1="92" y1="60" x2="92" y2="84" stroke="#facc15" stroke-width="4" stroke-linecap="round"/>
+            <line x1="120" y1="60" x2="120" y2="84" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
+            <line x1="148" y1="60" x2="148" y2="84" stroke="#64748b" stroke-width="2.5" stroke-dasharray="3,2"/>
+            <text x="90" y="100" text-anchor="middle" fill="#facc15" font-size="12" font-weight="bold">Ext</text>
+            <text x="120" y="100" text-anchor="middle" fill="#ef4444" font-size="12" font-weight="bold">Central</text>
+            <text x="158" y="100" text-anchor="middle" fill="#94a3b8" font-size="12">Libre</text>
+          </svg>
+          <p class="text-xs text-[var(--muted-foreground)]">Usa <b>Central + 1 Extremo</b>. Para medirlo en Ω, <b>apaga la fuente y suelta 1 pata</b> (si no, mides el paralelo del circuito).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TAB 1: PRÁCTICA 1 — POLARIZACIÓN + RECTA DE CARGA + PROTOBOARD REAL     -->
+    <!-- ======================================================================= -->
+    <section id="tab-p1" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+        <button data-p1step="0" class="p1-step step-tile active text-left p-2.5 rounded-xl">
+          <div class="text-xs font-black text-sky-500">PASO 1 · Punto Q</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Ajusta R2 → IC = 1.5 mA</div>
+        </button>
+        <button data-p1step="1" class="p1-step step-tile text-left p-2.5 rounded-xl">
+          <div class="text-xs font-black text-sky-500">PASO 2 · Corte</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Baja R2 → VC=12V, VE=0V</div>
+        </button>
+        <button data-p1step="2" class="p1-step step-tile text-left p-2.5 rounded-xl">
+          <div class="text-xs font-black text-sky-500">PASO 3 · Saturación</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Sube R2 → VC ≈ VE</div>
+        </button>
+        <button data-p1step="3" class="p1-step step-tile text-left p-2.5 rounded-xl">
+          <div class="text-xs font-black text-sky-500">PASO 4 · Dist. Lineal</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Cambia f (500Hz vs 10kHz)</div>
+        </button>
+        <button data-p1step="4" class="p1-step step-tile text-left p-2.5 rounded-xl col-span-2 sm:col-span-1">
+          <div class="text-xs font-black text-sky-500">PASO 5 · No Lineal</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Recorte arriba / abajo</div>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 glass-card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-black">P1 · Montaje (+VCC = 12 V)</h2>
+            <div class="flex gap-1">
+              <button data-p1v="sch" class="p1-vbtn seg-btn active px-2.5 py-1 rounded-lg text-xs font-bold">📐 Esquema</button>
+              <button data-p1v="brd" class="p1-vbtn seg-btn px-2.5 py-1 rounded-lg text-xs font-bold">🔌 Protoboard</button>
+            </div>
+          </div>
+          <div id="p1-visual-box"></div>
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-bold">📐 Recta de Carga en Vivo (IC vs VCE)</span>
+              <span class="text-[var(--muted-foreground)] font-mono">Mueve R2</span>
+            </div>
+            <div class="hw-chassis p-2"><canvas id="loadline-p1" class="w-full h-[135px]"></canvas></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 glass-card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-black">Osciloscopio (Modo CC · 2 V/div · 0V en -3 div)</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">CH1 (Amarillo) = Colector vC · CH2 (Azul) = Emisor vE · ¡Sin Autoset!</p>
+            </div>
+            <span id="p1-badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400">ZONA ACTIVA</span>
+          </div>
+          <div class="hw-chassis p-2.5">
+            <canvas id="scope-p1" class="w-full h-[230px]"></canvas>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2.5 text-xs font-mono text-slate-200">
+              <div class="bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-yellow-500/40"><span class="text-yellow-400">VC:</span> <b id="p1-vc">7.05 V</b></div>
+              <div class="bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-sky-500/40"><span class="text-sky-400">VE:</span> <b id="p1-ve">1.50 V</b></div>
+              <div class="bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-slate-700">VCE: <b id="p1-vce">5.55 V</b></div>
+              <div class="bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-emerald-500/40">IC: <b id="p1-ic">1.50 mA</b></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs">
+            <label class="space-y-1">
+              <div class="flex justify-between"><span>Potenciómetro R2</span><b id="p1-r2-val" class="font-mono text-sky-500">3.3 kΩ</b></div>
+              <input id="p1-r2" type="range" min="0" max="10" step="0.1" value="3.3" class="w-full"/>
+            </label>
+            <label class="space-y-1">
+              <div class="flex justify-between"><span>Generador vg</span><b id="p1-vg-val" class="font-mono text-sky-500">1.0 Vpp</b></div>
+              <input id="p1-vg" type="range" min="0" max="4" step="0.1" value="1.0" class="w-full"/>
+            </label>
+            <label class="space-y-1">
+              <div class="flex justify-between"><span>Frecuencia f</span><b id="p1-f-val" class="font-mono text-sky-500">10.0 kHz</b></div>
+              <input id="p1-f" type="range" min="200" max="20000" step="100" value="10000" class="w-full"/>
+            </label>
+          </div>
+          <div id="p1-explain" class="p-3.5 rounded-xl bg-sky-500/10 border border-sky-500/30 text-xs space-y-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TAB 2: PRÁCTICA 2 — 4 CONFIGURACIONES                                   -->
+    <!-- ======================================================================= -->
+    <section id="tab-p2" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <button data-p2cfg="cc" class="p2-cfg step-tile active text-left p-3 rounded-xl">
+          <div class="text-xs font-black text-sky-500">1. Colector Común</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Entra Base · Sale Emisor · Av ≈ +1</div>
+        </button>
+        <button data-p2cfg="ec_no" class="p2-cfg step-tile text-left p-3 rounded-xl">
+          <div class="text-xs font-black text-sky-500">2. Emisor Común SIN C2</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Entra Base · Sale Colector · Av ≈ -2.7</div>
+        </button>
+        <button data-p2cfg="ec_yes" class="p2-cfg step-tile text-left p-3 rounded-xl">
+          <div class="text-xs font-black text-sky-500">3. Emisor Común CON C2</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">C2 a masa · Av ≈ -100 (¡20mVpp!)</div>
+        </button>
+        <button data-p2cfg="bc" class="p2-cfg step-tile text-left p-3 rounded-xl">
+          <div class="text-xs font-black text-sky-500">4. Base Común</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Entra Emisor · Sale Colector · Ri baja</div>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 glass-card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="p2-title" class="text-sm font-black">1. Colector Común</h2>
+            <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-lg bg-red-500/15 text-red-500">+VCC = 8 V</span>
+          </div>
+          <div id="p2-svg-box"></div>
+          <div id="p2-diff" class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs space-y-1.5"></div>
+        </div>
+
+        <div class="lg:col-span-7 glass-card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-black">Osciloscopio (Modo CA · Promedio 16 · CH1=vi, CH2=vo)</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">Punto Q fijo en las 4: VB=1.69V · VE=1.08V · VC=5.08V · IC=1.08mA</p>
+            </div>
+            <span id="p2-phase" class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400">EN FASE (0°)</span>
+          </div>
+          <div class="hw-chassis p-2.5">
+            <canvas id="scope-p2" class="w-full h-[225px]"></canvas>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 pt-2.5 text-xs font-mono text-slate-200">
+              <div class="bg-slate-900/90 px-2 py-1.5 rounded-lg border border-slate-700">vg Gen:<br><b id="p2-vg-out">500mV</b></div>
+              <div class="bg-slate-900/90 px-2 py-1.5 rounded-lg border border-yellow-500/40"><span class="text-yellow-400">vi (CH1):</span><br><b id="p2-vi-out">486mV</b></div>
+              <div class="bg-slate-900/90 px-2 py-1.5 rounded-lg border border-sky-500/40"><span class="text-sky-400">vo (CH2):</span><br><b id="p2-vo-out">476mV</b></div>
+              <div class="bg-slate-900/90 px-2 py-1.5 rounded-lg border border-emerald-500/40">AvNL:<br><b id="p2-avnl-out">+0.98</b></div>
+              <div class="bg-slate-900/90 px-2 py-1.5 rounded-lg border border-purple-500/40">Av=vo/vg:<br><b id="p2-avg-out">+0.95</b></div>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2 text-xs">
+            <label class="block space-y-1">
+              <div class="flex justify-between"><span>Amplitud del Generador vg (1 kHz)</span><b id="p2-vg-label" class="font-mono text-sky-500">500 mVpp</b></div>
+              <input id="p2-vg" type="range" min="20" max="1500" step="10" value="500" class="w-full"/>
+            </label>
+            <div id="p2-explain" class="p-2.5 rounded-lg bg-sky-500/10 border border-sky-500/30"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TAB 3: PRÁCTICA 3 — DISEÑO BJT, Ro Y Ri                                 -->
+    <!-- ======================================================================= -->
+    <section id="tab-p3" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <button data-p3mode="gain" class="p3-mode step-tile active text-left p-3 rounded-xl">
+          <div class="text-xs font-black text-sky-500">1. Ganancia y Frecuencia</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Av ≈ -20 a 10 kHz · Caída en 100/500 Hz</div>
+        </button>
+        <button data-p3mode="ro" class="p3-mode step-tile text-left p-3 rounded-xl">
+          <div class="text-xs font-black text-sky-500">2. Medir Ro (Potenciómetro)</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Baja vo a la MITAD → mide Ω = Ro</div>
+        </button>
+        <button data-p3mode="ri" class="p3-mode step-tile text-left p-3 rounded-xl">
+          <div class="text-xs font-black text-sky-500">3. Medir Ri (Raux + Math)</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Raux=10k en serie + traza roja CH1-CH2</div>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 glass-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 id="p3-title" class="text-sm font-black">Emisor Común Diseñado</h2>
+            <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-lg bg-red-500/15 text-red-500">+VCC = 15 V</span>
+          </div>
+          <div id="p3-svg-box"></div>
+          <div id="p3-steps" class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs space-y-1.5"></div>
+        </div>
+
+        <div class="lg:col-span-7 glass-card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 id="p3-scope-title" class="text-sm font-black">Osciloscopio (Modo CA)</h3>
+            <span id="p3-status" class="text-xs font-extrabold px-3 py-1 rounded-full bg-sky-500/20 text-sky-400">Av = -20.0</span>
+          </div>
+          <div class="hw-chassis p-2.5">
+            <canvas id="scope-p3" class="w-full h-[225px]"></canvas>
+            <div id="p3-readouts" class="grid grid-cols-3 gap-2 pt-2.5 text-xs font-mono text-slate-200"></div>
+          </div>
+          <div id="p3-controls" class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2.5 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TAB 4: PRÁCTICA 4 — AO TL081 + OFFSET + DAC 3 BITS                      -->
+    <!-- ======================================================================= -->
+    <section id="tab-p4" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <button data-p4mode="noinv" class="p4-mode step-tile active text-left p-3 rounded-xl">
+          <div class="text-xs font-black text-sky-500">1. No Inversor (Av = +4)</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Entra por Pin 3 (+) · Satura a ±13V</div>
+        </button>
+        <button data-p4mode="inv" class="p4-mode step-tile text-left p-3 rounded-xl">
+          <div class="text-xs font-black text-sky-500">2. Inversor + Offset (Av = -3)</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Pin 3 a masa · Prueba +3V de Offset</div>
+        </button>
+        <button data-p4mode="dac" class="p4-mode step-tile text-left p-3 rounded-xl">
+          <div class="text-xs font-black text-sky-500">3. DAC 3 bits (000 → 111)</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Fuente ±15V + CH3 (5V) · 0 a -7V</div>
+        </button>
+      </div>
+
+      <div id="p4-analog-view" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 glass-card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="p4-title" class="text-sm font-black">TL081 No Inversor</h2>
+            <div class="flex gap-1">
+              <button data-p4v="sch" class="p4-vbtn seg-btn active px-2.5 py-1 rounded-lg text-xs font-bold">📐 Esquema</button>
+              <button data-p4v="brd" class="p4-vbtn seg-btn px-2.5 py-1 rounded-lg text-xs font-bold">🔌 Protoboard</button>
+            </div>
+          </div>
+          <div id="p4-svg-box"></div>
+          <div id="p4-steps" class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs space-y-1.5"></div>
+        </div>
+
+        <div class="lg:col-span-7 glass-card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-black">Osciloscopio (¡SIEMPRE EN CC / DC!)</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">Activa Measure → Amplitud, Máx., Mín. y Medio</p>
+            </div>
+            <span id="p4-badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400">LINEAL</span>
+          </div>
+          <div class="hw-chassis p-2.5">
+            <canvas id="scope-p4" class="w-full h-[225px]"></canvas>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2.5 text-xs font-mono text-slate-200">
+              <div class="bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-slate-700">Ganancia: <b id="p4-av-out">+4.0</b></div>
+              <div class="bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-sky-500/40"><span class="text-sky-400">Máx:</span> <b id="p4-max-out">+8.0 V</b></div>
+              <div class="bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-sky-500/40"><span class="text-sky-400">Mín:</span> <b id="p4-min-out">-8.0 V</b></div>
+              <div class="bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-amber-500/40"><span class="text-amber-400">Medio:</span> <b id="p4-dc-out">0.0 V</b></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs">
+            <label class="space-y-1">
+              <div class="flex justify-between"><span>Potenciómetro R</span><b id="p4-r-val" class="font-mono text-sky-500">3.3 kΩ</b></div>
+              <input id="p4-r" type="range" min="0.5" max="10" step="0.1" value="3.3" class="w-full"/>
+            </label>
+            <label class="space-y-1">
+              <div class="flex justify-between"><span>Entrada Vi (1 kHz)</span><b id="p4-vi-val" class="font-mono text-sky-500">4.0 Vpp</b></div>
+              <input id="p4-vi" type="range" min="1" max="12" step="0.5" value="4.0" class="w-full"/>
+            </label>
+            <label class="space-y-1">
+              <div class="flex justify-between"><span>OFFSET (HAMEG)</span><b id="p4-off-val" class="font-mono text-sky-500">0.0 V</b></div>
+              <input id="p4-off" type="range" min="-5" max="5" step="0.5" value="0" class="w-full"/>
+            </label>
+          </div>
+          <div id="p4-explain" class="p-3 rounded-xl bg-sky-500/10 border border-sky-500/30 text-xs"></div>
+        </div>
+      </div>
+
+      <div id="p4-dac-view" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 glass-card p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-black">Simulador DAC 3 bits (Toca los interruptores V3, V2, V1)</h2>
+            <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-lg bg-yellow-500/15 text-yellow-500">±15V + CH3 (5V)</span>
+          </div>
+          <div id="dac-svg-box"></div>
+          <div class="grid grid-cols-3 gap-3">
+            <button id="dac-b2" class="p-3 rounded-xl border-2 text-center space-y-1 cursor-pointer transition"><div class="text-xs text-[var(--muted-foreground)]">V3 (MSB · R3=1.1k)</div><div class="text-base font-mono font-extrabold">0 → 0 V</div></button>
+            <button id="dac-b1" class="p-3 rounded-xl border-2 text-center space-y-1 cursor-pointer transition"><div class="text-xs text-[var(--muted-foreground)]">V2 (R2=2.2k)</div><div class="text-base font-mono font-extrabold">0 → 0 V</div></button>
+            <button id="dac-b0" class="p-3 rounded-xl border-2 text-center space-y-1 cursor-pointer transition"><div class="text-xs text-[var(--muted-foreground)]">V1 (LSB · 2.2k+2.2k)</div><div class="text-base font-mono font-extrabold">0 → 0 V</div></button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl hw-chassis text-slate-100">
+            <div>
+              <div class="text-xs text-slate-400">Entrada Digital (V3 V2 V1)</div>
+              <div id="dac-bin" class="text-2xl font-mono font-black tracking-widest text-yellow-400">0 0 0</div>
+              <div id="dac-dec" class="text-xs text-slate-300 mt-0.5">Número Decimal: 0</div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs text-slate-400 mb-1">Multímetro V DC (Pin 6)</div>
+              <div id="dac-vo" class="led-red text-3xl font-black px-4 py-2 rounded-xl">0.00 V</div>
+            </div>
+          </div>
+        </div>
+        <div class="lg:col-span-5 glass-card p-4 space-y-3">
+          <h3 class="text-sm font-black">Tabla Completa + Calibración</h3>
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs space-y-1">
+            <div><b>1) Quita el generador.</b> Usa solo Fuente DC: <b>SER ±15V</b> + <b>CH3 = 5V</b>.</div>
+            <div><b>2) ¡Une -CH3 con la borna NEGRA (0V)!</b> Si no, los 5V quedan flotando.</div>
+            <div><b>3) Calibra R (≈0.88 kΩ):</b> pon <b>001</b> y gira R hasta medir <b>-1.00 V</b> (o <b>111</b> → <b>-7.00 V</b>).</div>
+          </div>
+          <table class="w-full text-xs font-mono text-center border-collapse">
+            <thead><tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]"><th class="py-1.5">Dec</th><th>Bin</th><th>V3</th><th>V2</th><th>V1</th><th>Vo</th></tr></thead>
+            <tbody id="dac-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TAB 5: PRÁCTICA 5 — AO REAL (SR, fc/fT, FILTRO PASO BANDA + BODE)       -->
+    <!-- ======================================================================= -->
+    <section id="tab-p5" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <button data-p5mode="sr" class="p5-mode step-tile active text-left p-3 rounded-xl">
+          <div class="text-xs font-black text-sky-500">1. Slew Rate (Cuadrada)</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Zoom a la rampa → SR = ΔV / Δt</div>
+        </button>
+        <button data-p5mode="ft" class="p5-mode step-tile text-left p-3 rounded-xl">
+          <div class="text-xs font-black text-sky-500">2. Corte fc y fT (¡Trampa SR!)</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">0.707·Vo sin volverse triangular</div>
+        </button>
+        <button data-p5mode="bp" class="p5-mode step-tile text-left p-3 rounded-xl">
+          <div class="text-xs font-black text-sky-500">3. Filtro Activo Paso Banda</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">fci≈106 Hz · fcs≈32 kHz + Bode 2D</div>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 glass-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 id="p5-title" class="text-sm font-black">LM741 — Slew Rate</h2>
+            <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-500">SER: ±15 V</span>
+          </div>
+          <div id="p5-svg-box"></div>
+          <div id="p5-steps" class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs space-y-1.5"></div>
+        </div>
+
+        <div class="lg:col-span-7 glass-card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-black">Osciloscopio Tektronix</h3>
+            <span id="p5-badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400">SR = 0.50 V/µs</span>
+          </div>
+          <div class="hw-chassis p-2.5">
+            <canvas id="scope-p5" class="w-full h-[210px]"></canvas>
+            <div id="p5-readouts" class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2.5 text-xs font-mono text-slate-200"></div>
+          </div>
+          <div id="p5-bode-wrap" class="hidden hw-chassis p-2.5">
+            <div class="flex justify-between text-xs font-mono text-slate-300 mb-1">
+              <span>Diagrama de Bode 2D en Vivo</span>
+              <span class="text-emerald-400">Línea verde = -3 dB (0.707·Vo)</span>
+            </div>
+            <canvas id="bode-p5" class="w-full h-[125px]"></canvas>
+          </div>
+          <div id="p5-controls" class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2.5 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TAB 6: QUIZ INTERACTIVO DE EXAMEN                                       -->
+    <!-- ======================================================================= -->
+    <section id="tab-quiz" class="tab-panel hidden">
+      <div class="max-w-3xl mx-auto glass-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+          <div>
+            <h2 class="text-base font-black">🎓 Simulacro Rápido de Examen Práctico</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">10 preguntas reales de cables, botones y trampas del laboratorio.</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-mono">
+            <span id="quiz-progress" class="px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] font-bold">1 / 10</span>
+            <span id="quiz-score" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-500 font-bold">Aciertos: 0</span>
+          </div>
+        </div>
+        <div id="quiz-body" class="space-y-3"></div>
+      </div>
+    </section>
+  </div>
+
+<script>
+/* ============================================================================
+   CORE NAVIGATION & CANVAS HELPERS
+   ============================================================================ */
+const tabBtns = document.querySelectorAll('#main-tabs .nav-tab');
+const tabPanels = document.querySelectorAll('.tab-panel');
+let activeTab = 'base';
+
+tabBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    activeTab = btn.dataset.tab;
+    tabBtns.forEach(b => b.classList.toggle('active', b === btn));
+    tabPanels.forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + activeTab));
+    redrawActive();
+  });
+});
+
+function redrawActive() {
+  if (activeTab === 'base') draw3D();
+  if (activeTab === 'p1') drawP1();
+  if (activeTab === 'p2') drawP2();
+  if (activeTab === 'p3') drawP3();
+  if (activeTab === 'p4') drawP4();
+  if (activeTab === 'p5') drawP5();
+}
+window.addEventListener('resize', redrawActive);
+window.addEventListener('themechange', redrawActive);
+
+function prepCanvas(canvas) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = canvas.getBoundingClientRect();
+  const w = Math.max(220, Math.floor(rect.width));
+  const h = Math.max(110, Math.floor(rect.height));
+  if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+
+function drawScopeGrid(ctx, w, h, zeroRowFrac = 0.5) {
+  ctx.fillStyle = '#050c1a';
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = 'rgba(148,163,184,0.14)';
+  ctx.lineWidth = 1;
+  for (let i = 1; i < 10; i++) { const x = (w/10)*i; ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+  for (let j = 1; j < 8; j++)  { const y = (h/8)*j;  ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+  const y0 = h * zeroRowFrac;
+  ctx.strokeStyle = 'rgba(226,232,240,0.45)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(0,y0); ctx.lineTo(w,y0); ctx.stroke();
+  ctx.fillStyle = '#94a3b8'; ctx.font = '12px monospace'; ctx.fillText('0V', 5, y0 - 4);
+}
+
+function plotSine(ctx, w, y0, amp, cycles, color, sign = 1, width = 2.5) {
+  ctx.beginPath();
+  for (let i = 0; i <= 240; i++) {
+    const x = (i/240)*w;
+    const y = y0 - sign * Math.sin((i/240)*Math.PI*2*cycles)*amp;
+    i === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+  }
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
+}
+
+/* ============================================================================
+   HIGH-PRECISION TRUE-3D WORKSTATION ENGINE (FREE 360° ORBIT + PAN + ZOOM)
+   ============================================================================ */
+let mode3d = 'bjt', focusCable = 'all', animT = 0;
+let navMode = 'orbit', autoSpin = false;
+const CAM_DEFAULT = { yaw: -0.24, pitch: 0.44, zoom: 1.38, tx: 0, ty: 24, tz: 4 };
+let cam = { ...CAM_DEFAULT };
+let camTarget = { ...CAM_DEFAULT };
+
+const c3d = document.getElementById('canvas3d');
+const activePtrs = new Map();
+let dragButton = 0, lastX = 0, lastY = 0, pinchDist = 0, pinchMid = null;
+const keysHeld = new Set();
+
+function clampCamTarget() {
+  camTarget.pitch = Math.max(-0.08, Math.min(1.54, camTarget.pitch));
+  camTarget.zoom  = Math.max(0.55, Math.min(4.2, camTarget.zoom));
+  camTarget.tx    = Math.max(-280, Math.min(280, camTarget.tx));
+  camTarget.ty    = Math.max(-18,  Math.min(130, camTarget.ty));
+  camTarget.tz    = Math.max(-190, Math.min(190, camTarget.tz));
+}
+
+function panCameraByPixels(mdx, mdy) {
+  const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  const rx = cy, ry = 0, rz = sy;
+  const ux = sp * sy, uy = cp, uz = -sp * cy;
+  const speed = 0.85 / cam.zoom;
+  camTarget.tx -= (rx * mdx - ux * mdy) * speed;
+  camTarget.ty -= (ry * mdx - uy * mdy) * speed;
+  camTarget.tz -= (rz * mdx - uz * mdy) * speed;
+  clampCamTarget();
+}
+
+function setNavMode(mode) {
+  navMode = mode;
+  const bOrb = document.getElementById('ctrl-orbit');
+  const bPan = document.getElementById('ctrl-pan');
+  bOrb.classList.toggle('border-sky-400', mode === 'orbit');
+  bOrb.classList.toggle('text-sky-300', mode === 'orbit');
+  bPan.classList.toggle('border-sky-400', mode === 'pan');
+  bPan.classList.toggle('text-sky-300', mode === 'pan');
+  c3d.style.cursor = mode === 'pan' ? 'move' : 'grab';
+}
+function setAutoSpin(val) {
+  autoSpin = val;
+  const b = document.getElementById('ctrl-spin');
+  b.classList.toggle('border-sky-400', val);
+  b.classList.toggle('text-sky-300', val);
+}
+
+c3d.addEventListener('contextmenu', e => e.preventDefault());
+c3d.addEventListener('pointerdown', e => {
+  c3d.focus({ preventScroll: true });
+  setAutoSpin(false);
+  c3d.setPointerCapture(e.pointerId);
+  activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (activePtrs.size === 1) {
+    dragButton = e.button;
+    lastX = e.clientX; lastY = e.clientY;
+  } else if (activePtrs.size === 2) {
+    const pts = [...activePtrs.values()];
+    pinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+    pinchMid  = { x: (pts[0].x + pts[1].x)/2, y: (pts[0].y + pts[1].y)/2 };
+  }
+});
+
+c3d.addEventListener('pointermove', e => {
+  if (!activePtrs.has(e.pointerId)) return;
+  activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+  if (activePtrs.size === 2) {
+    const pts = [...activePtrs.values()];
+    const d = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+    const mid = { x: (pts[0].x + pts[1].x)/2, y: (pts[0].y + pts[1].y)/2 };
+    if (pinchDist > 10) camTarget.zoom *= (d / pinchDist);
+    if (pinchMid) panCameraByPixels(mid.x - pinchMid.x, mid.y - pinchMid.y);
+    pinchDist = d; pinchMid = mid;
+    clampCamTarget();
+    return;
+  }
+
+  const mdx = e.clientX - lastX, mdy = e.clientY - lastY;
+  lastX = e.clientX; lastY = e.clientY;
+  const isPan = (dragButton === 2 || dragButton === 1 || e.shiftKey || navMode === 'pan');
+  if (isPan) {
+    panCameraByPixels(mdx, mdy);
+  } else {
+    camTarget.yaw   += mdx * 0.0085;
+    camTarget.pitch += mdy * 0.0085;
+    clampCamTarget();
+  }
+});
+
+function releasePtr(e) {
+  activePtrs.delete(e.pointerId);
+  if (activePtrs.size === 1) {
+    const p = [...activePtrs.values()][0];
+    lastX = p.x; lastY = p.y;
+  }
+  if (activePtrs.size < 2) { pinchDist = 0; pinchMid = null; }
+}
+c3d.addEventListener('pointerup', releasePtr);
+c3d.addEventListener('pointercancel', releasePtr);
+
+c3d.addEventListener('wheel', e => {
+  e.preventDefault();
+  camTarget.zoom *= Math.exp(-e.deltaY * 0.0014);
+  clampCamTarget();
+}, { passive: false });
+
+c3d.addEventListener('dblclick', () => {
+  setAutoSpin(false);
+  camTarget = { ...CAM_DEFAULT };
+});
+
+window.addEventListener('keydown', e => {
+  if (activeTab !== 'base') return;
+  const tag = (document.activeElement && document.activeElement.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  const k = e.key.toLowerCase();
+  if (['w','a','s','d','q','e','arrowup','arrowdown','arrowleft','arrowright'].includes(k)) {
+    if (document.activeElement === c3d || ['w','a','s','d','q','e'].includes(k)) {
+      if (k.startsWith('arrow')) e.preventDefault();
+      setAutoSpin(false);
+      keysHeld.add(k);
+    }
+  } else if (k === 'r') {
+    setAutoSpin(false);
+    camTarget = { ...CAM_DEFAULT };
+  } else if (k === '+' || k === '=') {
+    camTarget.zoom *= 1.15; clampCamTarget();
+  } else if (k === '-') {
+    camTarget.zoom /= 1.15; clampCamTarget();
+  }
+});
+window.addEventListener('keyup', e => keysHeld.delete(e.key.toLowerCase()));
+window.addEventListener('blur', () => keysHeld.clear());
+
+document.getElementById('ctrl-orbit').onclick = () => setNavMode('orbit');
+document.getElementById('ctrl-pan').onclick   = () => setNavMode('pan');
+document.getElementById('ctrl-spin').onclick  = () => setAutoSpin(!autoSpin);
+
+function setCamPreset(p) {
+  setAutoSpin(false);
+  // Pick shortest angular path to preset yaw so spin is always smooth
+  const twoPi = Math.PI * 2;
+  let dyaw = ((p.yaw - cam.yaw) % twoPi + Math.PI * 3) % twoPi - Math.PI;
+  camTarget = { ...p, yaw: cam.yaw + dyaw };
+}
+document.getElementById('cam-bench').onclick = () => setCamPreset(CAM_DEFAULT);
+document.getElementById('cam-board').onclick = () => setCamPreset({ yaw: -0.18, pitch: 0.70, zoom: 2.18, tx: 0,  ty: 10, tz: 74 });
+document.getElementById('cam-chip').onclick  = () => setCamPreset({ yaw: -0.32, pitch: 0.56, zoom: 3.55, tx: -4, ty: 15, tz: 86 });
+document.getElementById('cam-gear').onclick  = () => setCamPreset({ yaw: 0.0,   pitch: 0.08, zoom: 1.65, tx: 0,  ty: 44, tz: -66 });
+document.getElementById('cam-back').onclick  = () => setCamPreset({ yaw: Math.PI - 0.28, pitch: 0.34, zoom: 1.38, tx: 0, ty: 30, tz: -28 });
+document.getElementById('cam-top').onclick   = () => setCamPreset({ yaw: 0.0,   pitch: 1.50, zoom: 1.36, tx: 0,  ty: 8,  tz: 8 });
+document.getElementById('cam-zin').onclick   = () => { camTarget.zoom *= 1.24; clampCamTarget(); };
+document.getElementById('cam-zout').onclick  = () => { camTarget.zoom /= 1.24; clampCamTarget(); };
+document.getElementById('cam-reset').onclick = () => setCamPreset(CAM_DEFAULT);
+
+const cableCatalog = {
+  bjt: {
+    modeText: 'BJT Simple (P1-P3)',
+    psu1: '12.00V', psu2: '00.00V', serOn: false, genTxt: '10.0kHz 1.0V',
+    cables: [
+      { id: 'red', name: 'Rojo (+VCC)', color: '#ef4444', from: 'Fuente +CH1', to: 'Borna ROJA → Carril +VCC', tip: 'Enciende la fuente solo al terminar el montaje. Alimenta R1 y RC.',
+        p0: [-198, 17, -43], p1: [-40, 28, 22], arch: 56 },
+      { id: 'blk', name: 'Negro (Masa 0V)', color: '#111827', outline: '#e2e8f0', from: 'Fuente -CH1 + Masas', to: 'Borna NEGRA (apilados)', tip: 'TODOS los cables negros van juntos a la borna negra. Sin masa común el circuito falla.',
+        p0: [-178, 17, -43], p1: [-80, 28, 22], arch: 44 },
+      { id: 'yel', name: 'Amarillo (Entrada + "T")', color: '#facc15', from: 'Generador OUTPUT ("T" BNC)', to: 'CH1 Tektronix + Borna AMARILLA', tip: 'La "T" BNC divide la señal: un BNC-BNC va directo a CH1 y el BNC-banana a la borna amarilla.',
+        p0: [33, 19, -37], p1: [40, 28, 22], arch: 54, extra: { p0: [51, 19, -37], p1: [128, 19, -43], arch: 30 } },
+      { id: 'blu', name: 'Azul (Salida vo)', color: '#38bdf8', from: 'Osciloscopio CH2', to: 'Borna AZUL → Colector / Emisor', tip: 'Pon Sonda 1X en ambos canales del osciloscopio (usamos BNC-banana).',
+        p0: [164, 19, -43], p1: [80, 28, 22], arch: 64 }
+    ]
+  },
+  ao: {
+    modeText: 'AO ±15V · SER Activo',
+    psu1: '15.00V', psu2: '15.00V', serOn: true, genTxt: '1.00kHz 4.0V',
+    cables: [
+      { id: 'red', name: 'Rojo (+15V)', color: '#ef4444', from: 'Fuente +CH1 (modo SER)', to: 'Borna ROJA → Pin 7 (AO)', tip: 'Pulsa SER y ajusta 15.00V. Pin 7 está arriba a la derecha del chip DIP-8.',
+        p0: [-198, 17, -43], p1: [-40, 28, 22], arch: 56 },
+      { id: 'blk', name: 'Negro (Masa 0V)', color: '#111827', outline: '#e2e8f0', from: 'Fuente -CH1 (punto medio SER)', to: 'Borna NEGRA', tip: 'En modo SER, -CH1 y +CH2 quedan unidos por dentro y forman el 0V.',
+        p0: [-178, 17, -43], p1: [-80, 28, 22], arch: 44 },
+      { id: 'grn', name: 'Verde (-15V)', color: '#10b981', from: 'Fuente -CH2 (modo SER)', to: 'Borna VERDE → Pin 4 (AO)', tip: '¡CRÍTICO! Revisa Pin 7 (+15V) y Pin 4 (-15V) antes de activar On/Off.',
+        p0: [-136, 17, -43], p1: [0, 28, 22], arch: 52 },
+      { id: 'yel', name: 'Amarillo (Entrada vi)', color: '#facc15', from: 'Generador OUTPUT ("T" BNC)', to: 'CH1 + Borna AMARILLA → Pin 3 / R3', tip: 'No Inversor: entra a Pin 3 (+). Inversor: entra a R3 y Pin 3 va a 0V.',
+        p0: [33, 19, -37], p1: [40, 28, 22], arch: 54, extra: { p0: [51, 19, -37], p1: [128, 19, -43], arch: 30 } },
+      { id: 'blu', name: 'Azul (Salida Vo)', color: '#38bdf8', from: 'Osciloscopio CH2', to: 'Borna AZUL → Pin 6 (AO)', tip: 'Pin 6 es la salida Vo en TL081 y LM741. Acoplamiento CC en P4.',
+        p0: [164, 19, -43], p1: [80, 28, 22], arch: 64 }
+    ]
+  },
+  dac: {
+    modeText: 'DAC ±15V + CH3 (5V)',
+    psu1: '15.00V', psu2: '15.00V', serOn: true, genTxt: 'APAGADO',
+    cables: [
+      { id: 'red', name: 'Rojo (+15V)', color: '#ef4444', from: 'Fuente +CH1', to: 'Borna ROJA → Pin 7 (TL081)', tip: 'Alimentación positiva del operacional.',
+        p0: [-198, 17, -43], p1: [-40, 28, 22], arch: 56 },
+      { id: 'blk', name: 'Negro (0V común)', color: '#111827', outline: '#e2e8f0', from: 'Fuente -CH1 y -CH3 unidos', to: 'Borna NEGRA (0 lógico)', tip: '¡OJO! Puentea -CH3 con la borna negra para que los +5V tengan masa común.',
+        p0: [-178, 17, -43], p1: [-80, 28, 22], arch: 44 },
+      { id: 'grn', name: 'Verde (-15V)', color: '#10b981', from: 'Fuente -CH2', to: 'Borna VERDE → Pin 4 (TL081)', tip: 'Necesario porque la salida del DAC es negativa (0V a -7V).',
+        p0: [-136, 17, -43], p1: [0, 28, 22], arch: 52 },
+      { id: 'yel', name: 'Amarillo (+5V = "1")', color: '#facc15', from: 'Fuente +CH3 (en 5V)', to: 'Borna AMARILLA → bus +5V', tip: 'Quita el generador. Conecta cada bit V3/V2/V1 a +5V ("1") o 0V ("0").',
+        p0: [-115, 17, -43], p1: [40, 28, 22], arch: 66 },
+      { id: 'blu', name: 'Azul (Medida Vo)', color: '#38bdf8', from: 'Multímetro V DC / CH2', to: 'Borna AZUL → Pin 6', tip: 'Ajusta R (≈0.88 kΩ) con 001 hasta medir -1.00 V (y 111 → -7.00 V).',
+        p0: [164, 19, -43], p1: [80, 28, 22], arch: 64 }
+    ]
+  },
+  ri: {
+    modeText: 'Medir Ri (Raux + Math)',
+    psu1: '15.00V', psu2: '00.00V', serOn: false, genTxt: '10.0kHz 2.0V',
+    cables: [
+      { id: 'red', name: 'Rojo (+15V)', color: '#ef4444', from: 'Fuente +CH1', to: 'Borna ROJA → R1 y RC', tip: 'Mismo amplificador BJT de P3 sin tocar la polarización.',
+        p0: [-198, 17, -43], p1: [-40, 28, 22], arch: 56 },
+      { id: 'blk', name: 'Negro (Masa 0V)', color: '#111827', outline: '#e2e8f0', from: 'Todas las masas', to: 'Borna NEGRA', tip: 'Referencia común de todos los aparatos.',
+        p0: [-178, 17, -43], p1: [-80, 28, 22], arch: 44 },
+      { id: 'yel', name: 'Amarillo CH1 (v1 antes de Raux)', color: '#facc15', from: 'Generador ("T") + CH1', to: 'Borna AMARILLA → entrada Raux', tip: 'Sustituye el cablecillo amarillo interno por Raux=10kΩ en serie.',
+        p0: [33, 19, -37], p1: [40, 28, 22], arch: 54, extra: { p0: [51, 19, -37], p1: [128, 19, -43], arch: 30 } },
+      { id: 'blu', name: 'Azul CH2 (v2 tras Raux)', color: '#38bdf8', from: 'Osciloscopio CH2', to: 'Borna AZUL → entre Raux y C1', tip: 'Mueve CH2 del colector al nodo tras Raux. Pulsa M (Math) → CH1 - CH2.',
+        p0: [164, 19, -43], p1: [80, 28, 22], arch: 64 }
+    ]
+  }
+};
+
+function renderCableInspector() {
+  const cfg = cableCatalog[mode3d];
+  document.getElementById('hud3d-mode').textContent = cfg.modeText;
+  const list = document.getElementById('cable-inspector-list');
+  let html = `<button data-cid="all" class="cab-item w-full text-left px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-between transition ${focusCable==='all' ? 'border-sky-400 bg-sky-500/15' : 'border-[var(--border)] bg-[var(--background)] hover:border-sky-400'}">
+    <span>✨ Mostrar todos los cables</span><span class="font-mono text-[var(--muted-foreground)]">${cfg.cables.length}</span>
+  </button>`;
+  cfg.cables.forEach(c => {
+    const act = focusCable === c.id;
+    html += `<button data-cid="${c.id}" class="cab-item w-full text-left px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-between transition ${act ? 'border-sky-400 bg-sky-500/15 shadow-sm' : 'border-[var(--border)] bg-[var(--background)] hover:border-sky-400'}">
+      <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full shrink-0 border border-white/50" style="background:${c.color}"></span>${c.name}</span>
+      <span class="font-mono text-sky-500">${act ? '● ACTIVO' : 'Ver →'}</span>
+    </button>`;
+  });
+  list.innerHTML = html;
+  list.querySelectorAll('.cab-item').forEach(b => b.addEventListener('click', () => { focusCable = b.dataset.cid; renderCableInspector(); }));
+
+  const detail = document.getElementById('cable-detail-box');
+  if (focusCable === 'all') {
+    document.getElementById('hud3d-focus').textContent = 'Todos los cables';
+    detail.innerHTML = `<div class="font-black text-sky-500">💡 Movimientos 3D Libres</div>
+      <div>• <b>Rotar 360°:</b> arrastra con clic izquierdo (incluso por detrás para ver ventiladores).</div>
+      <div>• <b>Mover cámara:</b> clic derecho, <b>Shift+arrastrar</b>, botón <b>✋ Mover</b> o teclas <b>WASD / Q / E</b>.</div>
+      <div>• <b>Acercar hasta pines:</b> rueda del ratón o pulsa <b>🧩 Chip</b>.</div>`;
+  } else {
+    const c = cfg.cables.find(x => x.id === focusCable) || cfg.cables[0];
+    document.getElementById('hud3d-focus').textContent = 'Cable: ' + c.name;
+    detail.innerHTML = `
+      <div class="font-black flex items-center gap-2"><span class="w-3 h-3 rounded-full border border-white/40" style="background:${c.color}"></span>${c.name}</div>
+      <div><b>📤 Sale de:</b> ${c.from}</div>
+      <div><b>📥 Entra en:</b> ${c.to}</div>
+      <div class="pt-1.5 border-t border-[var(--border)] text-[var(--muted-foreground)]">⚠️ ${c.tip}</div>`;
+  }
+}
+
+document.querySelectorAll('.m3d-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    mode3d = btn.dataset.m3d; focusCable = 'all';
+    document.querySelectorAll('.m3d-btn').forEach(b => b.classList.toggle('active', b === btn));
+    renderCableInspector();
+  });
+});
+
+// 3-Point Studio Lighting + True Right-Handed Perspective Projection
+const LIGHT1 = [0.36, 0.80, 0.48];
+const LIGHT2 = [-0.62, 0.35, -0.68];
+
+function shadeRGB(hex, light) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = Math.min(255, Math.max(0, Math.round(((n >> 16) & 255) * light)));
+  const g = Math.min(255, Math.max(0, Math.round(((n >> 8) & 255) * light)));
+  const b = Math.min(255, Math.max(0, Math.round((n & 255) * light)));
+  return `rgb(${r},${g},${b})`;
+}
+
+function proj3(x, y, z, w, h) {
+  const dx = x - cam.tx, dy = y - cam.ty, dz = z - cam.tz;
+  const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  const x1 =  dx * cy + dz * sy;
+  const z1 = -dx * sy + dz * cy;
+  const y2 =  dy * cp - z1 * sp;
+  const z2 =  dy * sp + z1 * cp; // +z2 is toward the camera
+  const depth = Math.max(95, 760 - z2);
+  const s = (Math.min(650, w * 0.90) * cam.zoom) / depth;
+  return { x: w * 0.5 + x1 * s, y: h * 0.50 - y2 * s, depth, s, z2 };
+}
+
+function pushFace(faces, verts, hex, stroke = 'rgba(15,23,42,0.34)', doubleSided = false) {
+  const a = verts[0], b = verts[1], c = verts[2];
+  const ux = b[0]-a[0], uy = b[1]-a[1], uz = b[2]-a[2];
+  const vx = c[0]-a[0], vy = c[1]-a[1], vz = c[2]-a[2];
+  let nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+  const len = Math.hypot(nx, ny, nz) || 1;
+  nx /= len; ny /= len; nz /= len;
+  const d1 = Math.max(0, nx*LIGHT1[0] + ny*LIGHT1[1] + nz*LIGHT1[2]);
+  const d2 = Math.max(0, nx*LIGHT2[0] + ny*LIGHT2[1] + nz*LIGHT2[2]);
+  const intensity = 0.44 + 0.62 * d1 + 0.22 * d2;
+  faces.push({ verts, col: shadeRGB(hex, intensity), stroke, doubleSided });
+}
+
+function addBox(faces, cx, cy, cz, dx, dy, dz, hex, stroke = 'rgba(15,23,42,0.35)', faceCols = null) {
+  const x0 = cx-dx/2, x1 = cx+dx/2, y0 = cy-dy/2, y1 = cy+dy/2, z0 = cz-dz/2, z1 = cz+dz/2;
+  const v = [
+    [x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],
+    [x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]
+  ];
+  const defs = [
+    { k:'front', idx:[4,5,6,7] },
+    { k:'back',  idx:[1,0,3,2] },
+    { k:'top',   idx:[7,6,2,3] },
+    { k:'bot',   idx:[0,1,5,4] },
+    { k:'right', idx:[5,1,2,6] },
+    { k:'left',  idx:[0,4,7,3] }
+  ];
+  defs.forEach(d => {
+    const col = (faceCols && faceCols[d.k]) || hex;
+    pushFace(faces, d.idx.map(i => v[i]), col, stroke);
+  });
+}
+
+function addCylY(faces, cx, y0, cz, rBot, rTop, h, segs, hex, capHex = hex, stroke = 'rgba(15,23,42,0.22)') {
+  const y1 = y0 + h, topRing = [], botRing = [];
+  for (let i = 0; i < segs; i++) {
+    const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
+    const b0 = [cx + rBot*Math.cos(a0), y0, cz + rBot*Math.sin(a0)];
+    const b1 = [cx + rBot*Math.cos(a1), y0, cz + rBot*Math.sin(a1)];
+    const t0 = [cx + rTop*Math.cos(a0), y1, cz + rTop*Math.sin(a0)];
+    const t1 = [cx + rTop*Math.cos(a1), y1, cz + rTop*Math.sin(a1)];
+    pushFace(faces, [b1, b0, t0, t1], hex, stroke);
+    botRing.push(b0);
+    topRing.unshift(t0);
+  }
+  pushFace(faces, topRing, capHex, stroke);
+  pushFace(faces, botRing, hex, stroke);
+}
+
+function addCylZ(faces, cx, cy, z0, r, len, segs, hex, capHex = hex, stroke = 'rgba(15,23,42,0.24)') {
+  const z1 = z0 + len, frontRing = [], backRing = [];
+  for (let i = 0; i < segs; i++) {
+    const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
+    const p00 = [cx + r*Math.cos(a0), cy + r*Math.sin(a0), z0];
+    const p01 = [cx + r*Math.cos(a0), cy + r*Math.sin(a0), z1];
+    const p10 = [cx + r*Math.cos(a1), cy + r*Math.sin(a1), z0];
+    const p11 = [cx + r*Math.cos(a1), cy + r*Math.sin(a1), z1];
+    pushFace(faces, [p01, p00, p10, p11], hex, stroke);
+    frontRing.push(p01);
+    backRing.unshift(p00);
+  }
+  pushFace(faces, frontRing, capHex, stroke);
+  pushFace(faces, backRing, hex, stroke);
+}
+
+function addCylX(faces, x0, cy, cz, r, len, segs, hex, capHex = hex, stroke = 'rgba(15,23,42,0.22)') {
+  const x1 = x0 + len, rightRing = [], leftRing = [];
+  for (let i = 0; i < segs; i++) {
+    const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
+    const p00 = [x0, cy + r*Math.cos(a0), cz + r*Math.sin(a0)];
+    const p01 = [x1, cy + r*Math.cos(a0), cz + r*Math.sin(a0)];
+    const p10 = [x0, cy + r*Math.cos(a1), cz + r*Math.sin(a1)];
+    const p11 = [x1, cy + r*Math.cos(a1), cz + r*Math.sin(a1)];
+    pushFace(faces, [p01, p00, p10, p11], hex, stroke);
+    rightRing.push(p01);
+    leftRing.unshift(p00);
+  }
+  pushFace(faces, rightRing, capHex, stroke);
+  pushFace(faces, leftRing, hex, stroke);
+}
+
+// High-Detail 3D Electronic Components
+function addTO92(faces, cx, y0, cz, r, h) {
+  // 3 metallic leads C, B, E
+  [-4.6, 0, 4.6].forEach(lx => addCylY(faces, cx + lx, y0 - 8, cz + 0.5, 0.9, 0.9, 9, 6, '#e2e8f0', '#f8fafc', 'rgba(30,41,59,0.25)'));
+  // D-shaped epoxy body (flat face facing +Z)
+  const pts2d = [];
+  const startA = 0.16 * Math.PI, endA = -1.16 * Math.PI, steps = 8;
+  for (let i = 0; i <= steps; i++) {
+    const a = startA + (endA - startA) * (i / steps);
+    pts2d.push([cx + r * Math.cos(a), cz + r * Math.sin(a)]);
+  }
+  const y1 = y0 + h, topRing = [], botRing = [];
+  for (let i = 0; i < pts2d.length; i++) {
+    const p0 = pts2d[i], p1 = pts2d[(i + 1) % pts2d.length];
+    const b0 = [p0[0], y0, p0[1]], b1 = [p1[0], y0, p1[1]];
+    const t0 = [p0[0], y1, p0[1]], t1 = [p1[0], y1, p1[1]];
+    const isFlat = (i === pts2d.length - 1);
+    pushFace(faces, [b0, b1, t1, t0], isFlat ? '#334155' : '#1e293b', 'rgba(15,23,42,0.45)');
+    topRing.push(t0);
+    botRing.unshift(b0);
+  }
+  pushFace(faces, topRing, '#273549', 'rgba(15,23,42,0.45)');
+  pushFace(faces, botRing, '#111827', 'rgba(15,23,42,0.45)');
+}
+
+function addResistor3D(faces, cx, y0, cz, bodyLen, bands, bodyCol = '#e6c28b') {
+  const wireY = y0 + 5.2, halfW = bodyLen/2 + 5;
+  // Bent silver leads entering breadboard holes
+  addCylY(faces, cx - halfW, y0 - 1, cz, 0.85, 0.85, 6.2, 6, '#cbd5e1', '#f8fafc');
+  addCylY(faces, cx + halfW, y0 - 1, cz, 0.85, 0.85, 6.2, 6, '#cbd5e1', '#f8fafc');
+  addCylX(faces, cx - halfW, wireY, cz, 0.85, halfW*2, 6, '#cbd5e1', '#f8fafc');
+  // Ceramic end bulbs + middle body + color bands
+  const xStart = cx - bodyLen/2;
+  addCylX(faces, xStart, wireY, cz, 3.1, 3.4, 8, bodyCol, bodyCol, 'rgba(71,48,20,0.2)');
+  addCylX(faces, xStart + bodyLen - 3.4, wireY, cz, 3.1, 3.4, 8, bodyCol, bodyCol, 'rgba(71,48,20,0.2)');
+  addCylX(faces, xStart + 3.2, wireY, cz, 2.65, bodyLen - 6.4, 8, bodyCol, bodyCol, 'rgba(71,48,20,0.18)');
+  bands.forEach((bCol, idx) => {
+    const bx = xStart + 4.4 + idx * ((bodyLen - 10) / Math.max(1, bands.length - 1));
+    addCylX(faces, bx, wireY, cz, 2.82, 1.7, 8, bCol, bCol, 'rgba(15,23,42,0.12)');
+  });
+}
+
+function addCap3D(faces, cx, y0, cz, r, h, bodyCol = '#1e3a8a') {
+  addCylY(faces, cx - r*0.42, y0 - 1, cz, 0.75, 0.75, 3, 5, '#cbd5e1');
+  addCylY(faces, cx + r*0.42, y0 - 1, cz, 0.75, 0.75, 3, 5, '#cbd5e1');
+  addCylY(faces, cx, y0 + 1.5, cz, r, r, h, 10, bodyCol, '#cbd5e1', 'rgba(15,23,42,0.28)');
+  // White polarity "-" stripe on +X side
+  addBox(faces, cx + r*0.92, y0 + 1.5 + h/2, cz, 1.2, h*0.86, 2.4, '#e2e8f0', 'rgba(15,23,42,0.15)');
+}
+
+function addTrimmer3D(faces, cx, y0, cz) {
+  // 3 pins underneath
+  [-4.5, 0, 4.5].forEach(lx => addCylY(faces, cx + lx, y0 - 1, cz, 0.8, 0.8, 3, 5, '#cbd5e1'));
+  // Classic Bourns blue square housing
+  addBox(faces, cx, y0 + 9.5, cz, 19, 16, 19, '#0284c7', 'rgba(15,23,42,0.42)');
+  // White dial collar + brass rotary screw on top
+  addCylY(faces, cx, y0 + 17.5, cz, 5.6, 5.6, 1.2, 10, '#f1f5f9', '#f8fafc');
+  addCylY(faces, cx, y0 + 18.6, cz, 3.6, 3.6, 1.4, 10, '#f59e0b', '#fbbf24');
+  addBox(faces, cx, y0 + 20.1, cz, 5.4, 0.7, 1.3, '#78350f', 'rgba(0,0,0,0.2)');
+}
+
+function addDIP8(faces, cx, y0, cz) {
+  // 8 gull-wing silver metal legs (4 back, 4 front)
+  [-15, -5, 5, 15].forEach(lx => {
+    [-1, 1].forEach(side => {
+      const zLeg = cz + side * 14.5;
+      addBox(faces, cx + lx, y0 + 6.5, cz + side * 12.2, 2.6, 1.8, 4.6, '#e2e8f0', 'rgba(30,41,59,0.28)');
+      addBox(faces, cx + lx, y0 + 2.8, zLeg, 2.2, 8.2, 1.6, '#cbd5e1', 'rgba(30,41,59,0.28)');
+    });
+  });
+  // Epoxy DIP-8 main body + beveled top cap
+  addBox(faces, cx, y0 + 7.5, cz, 44, 7.5, 22, '#1e293b', 'rgba(15,23,42,0.55)');
+  addBox(faces, cx, y0 + 11.8, cz, 41, 1.6, 19.5, '#273549', 'rgba(15,23,42,0.35)');
+  // Semicircular Pin-1 notch on left (-X) + silver Pin-1 dot
+  addCylY(faces, cx - 20.2, y0 + 11.9, cz, 3.6, 3.6, 0.9, 8, '#0f172a', '#0f172a');
+  addCylY(faces, cx - 15.5, y0 + 12.6, cz + 6.2, 1.8, 1.8, 0.5, 8, '#94a3b8', '#e2e8f0');
+}
+
+function renderFaceList(ctx, faces, w, h) {
+  const projected = [];
+  for (let i = 0; i < faces.length; i++) {
+    const f = faces[i];
+    const pts = f.verts.map(v => proj3(v[0], v[1], v[2], w, h));
+    // Backface culling via 2D signed screen area (CCW 3D => negative cross2d in Canvas Y-down)
+    if (!f.doubleSided && pts.length >= 3) {
+      const cross2d = (pts[1].x - pts[0].x) * (pts[2].y - pts[0].y) - (pts[1].y - pts[0].y) * (pts[2].x - pts[0].x);
+      if (cross2d >= 0) continue;
+    }
+    let avgDepth = 0;
+    for (let j = 0; j < pts.length; j++) avgDepth += pts[j].depth;
+    avgDepth /= pts.length;
+    projected.push({ pts, col: f.col, stroke: f.stroke, depth: avgDepth });
+  }
+  projected.sort((a, b) => b.depth - a.depth);
+  for (let i = 0; i < projected.length; i++) {
+    const f = projected[i];
+    ctx.beginPath();
+    ctx.moveTo(f.pts[0].x, f.pts[0].y);
+    for (let j = 1; j < f.pts.length; j++) ctx.lineTo(f.pts[j].x, f.pts[j].y);
+    ctx.closePath();
+    ctx.fillStyle = f.col;
+    ctx.fill();
+    if (f.stroke) {
+      ctx.strokeStyle = f.stroke;
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+    }
+  }
+}
+
+// Perspective-mapped 3D surface decal (automatically culled when rotated away!)
+function drawSurfaceDecal(ctx, pTL, pTR, pBR, pBL, localW, localH, w, h, drawFn) {
+  const tl = proj3(pTL[0], pTL[1], pTL[2], w, h);
+  const tr = proj3(pTR[0], pTR[1], pTR[2], w, h);
+  const br = proj3(pBR[0], pBR[1], pBR[2], w, h);
+  const bl = proj3(pBL[0], pBL[1], pBL[2], w, h);
+  // Only render when facing camera!
+  const cross2d = (tr.x - tl.x) * (br.y - tl.y) - (tr.y - tl.y) * (br.x - tl.x);
+  if (cross2d <= 0) return; // Screen-space CW for TL->TR->BR has positive cross2d in Canvas Y-down!
+  const ux = (tr.x - tl.x) / localW, uy = (tr.y - tl.y) / localW;
+  const vx = (bl.x - tl.x) / localH, vy = (bl.y - tl.y) / localH;
+  if (Math.abs(ux*vy - uy*vx) < 1e-5) return;
+  ctx.save();
+  ctx.transform(ux, uy, vx, vy, tl.x, tl.y);
+  drawFn(ctx, localW, localH);
+  ctx.restore();
+}
+
+function drawRearFanDecal(ctx, x0, x1, y0, y1, zBack, label, w, h) {
+  // Viewed from behind (-Z looking toward +Z): TL is (x1, y1), TR is (x0, y1), BR is (x0, y0), BL is (x1, y0)
+  drawSurfaceDecal(ctx, [x1, y1, zBack], [x0, y1, zBack], [x0, y0, zBack], [x1, y0, zBack], 120, 72, w, h, (c, W, H) => {
+    c.fillStyle = '#1e293b'; c.fillRect(0, 0, W, H);
+    c.strokeStyle = '#475569'; c.lineWidth = 1.6; c.strokeRect(1, 1, W-2, H-2);
+    // Cooling fan with spinning blades
+    const fx = 34, fy = 36, fr = 22;
+    c.fillStyle = '#090d16'; c.beginPath(); c.arc(fx, fy, fr, 0, Math.PI*2); c.fill();
+    c.save(); c.translate(fx, fy); c.rotate(animT * 0.12);
+    c.fillStyle = '#334155';
+    for (let k = 0; k < 5; k++) {
+      c.rotate(Math.PI * 2 / 5);
+      c.beginPath(); c.ellipse(9, 0, 9, 4.2, 0.35, 0, Math.PI*2); c.fill();
+    }
+    c.fillStyle = '#64748b'; c.beginPath(); c.arc(0, 0, 5.5, 0, Math.PI*2); c.fill();
+    c.restore();
+    // Wire fan guard rings
+    c.strokeStyle = '#94a3b8'; c.lineWidth = 1.1;
+    [8, 15, 22].forEach(rr => { c.beginPath(); c.arc(fx, fy, rr, 0, Math.PI*2); c.stroke(); });
+    // AC IEC 3-prong socket + fuse
+    c.fillStyle = '#0b1220'; c.fillRect(72, 16, 36, 24);
+    c.strokeStyle = '#64748b'; c.strokeRect(72, 16, 36, 24);
+    c.fillStyle = '#cbd5e1';
+    c.fillRect(88, 20, 4, 7); c.fillRect(79, 28, 4, 7); c.fillRect(97, 28, 4, 7);
+    // Red main switch + specs plate
+    c.fillStyle = '#dc2626'; c.fillRect(72, 46, 16, 12);
+    c.fillStyle = '#94a3b8'; c.font = 'bold 7px monospace'; c.textAlign = 'left';
+    c.fillText(label, 6, 11);
+    c.fillText('230V~ 50Hz', 68, 66);
+  });
+}
+
+function draw3D() {
+  if (activeTab !== 'base') return;
+
+  // Continuous keyboard WASD / Arrow / Q-E navigation
+  if (keysHeld.size > 0) {
+    const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+    const sp = 5.5 / Math.sqrt(cam.zoom);
+    if (keysHeld.has('w') || keysHeld.has('arrowup'))    { camTarget.tx += sy * sp; camTarget.tz -= cy * sp; }
+    if (keysHeld.has('s') || keysHeld.has('arrowdown'))  { camTarget.tx -= sy * sp; camTarget.tz += cy * sp; }
+    if (keysHeld.has('d') || keysHeld.has('arrowright')) { camTarget.tx += cy * sp; camTarget.tz += sy * sp; }
+    if (keysHeld.has('a') || keysHeld.has('arrowleft'))  { camTarget.tx -= cy * sp; camTarget.tz -= sy * sp; }
+    if (keysHeld.has('e')) camTarget.ty += sp * 0.7;
+    if (keysHeld.has('q')) camTarget.ty -= sp * 0.7;
+    clampCamTarget();
+  }
+  if (autoSpin) camTarget.yaw += 0.0075;
+
+  ['yaw','pitch','zoom','tx','ty','tz'].forEach(k => { cam[k] += (camTarget[k] - cam[k]) * 0.16; });
+  const zEl = document.getElementById('hud3d-zoom');
+  if (zEl) zEl.textContent = cam.zoom.toFixed(1) + '×';
+
+  const { ctx, w, h } = prepCanvas(c3d);
+  const bg = ctx.createRadialGradient(w*0.5, h*0.18, 30, w*0.5, h*0.55, w*0.82);
+  bg.addColorStop(0, '#16294b'); bg.addColorStop(1, '#070e1d');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+
+  const cfg = cableCatalog[mode3d];
+
+  // LAYER 0: ESD Anti-static Workbench Mat (always cleanly beneath workbench gear)
+  const floorFaces = [];
+  addBox(floorFaces, 0, -11, 6, 540, 12, 330, '#162d47', 'rgba(56,189,248,0.42)', { top: '#1a3554', bot: '#0c1a2e' });
+  renderFaceList(ctx, floorFaces, w, h);
+
+  // Blueprint Grid on ESD Mat surface (only when viewing from above the desk)
+  if (cam.pitch > -0.02) {
+    ctx.strokeStyle = 'rgba(125,211,252,0.16)'; ctx.lineWidth = 1;
+    for (let gx = -240; gx <= 240; gx += 40) {
+      const a = proj3(gx, -4.8, -155, w, h), b = proj3(gx, -4.8, 168, w, h);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+    for (let gz = -120; gz <= 160; gz += 40) {
+      const a = proj3(-265, -4.8, gz, w, h), b = proj3(265, -4.8, gz, w, h);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+  }
+
+  // ASSEMBLIES SORTED DYNAMICALLY BY CAMERA-SPACE DEPTH (PERFECT 360° OCCLUSION!)
+  const assemblies = [];
+
+  // 1) POWER SUPPLY RS PRO RS-D3305P (left: x = -162, z = -88)
+  assemblies.push({
+    depth: proj3(-162, 42, -88, w, h).depth,
+    render: () => {
+      const body = [], hw = [];
+      // 4 rubber feet + main brushed silver chassis + top vent ridge
+      [[-220,-116],[-104,-116],[-220,-60],[-104,-60]].forEach(([fx,fz]) => addCylY(body, fx, -5, fz, 5.5, 6.2, 4, 6, '#1e293b'));
+      addBox(body, -162, 45, -88, 138, 92, 74, '#cfd8e3', 'rgba(15,23,42,0.38)', { front: '#1e293b', back: '#243044' });
+      addBox(body, -162, 92, -88, 118, 2.5, 42, '#b8c4d4', 'rgba(15,23,42,0.22)');
+      renderFaceList(ctx, body, w, h);
+
+      // Front 3D perspective panel (dual LED screens + silkscreen)
+      drawSurfaceDecal(ctx, [-224, 86, -50.6], [-100, 86, -50.6], [-100, 4, -50.6], [-224, 4, -50.6], 124, 82, w, h, (c) => {
+        c.fillStyle = '#0f172a'; c.fillRect(0, 0, 124, 82);
+        c.fillStyle = '#94a3b8'; c.font = 'bold 6.5px sans-serif'; c.textAlign = 'left';
+        c.fillText('RS PRO · RS-D3305P', 5, 9);
+        // CH1 + CH2 Red LED displays
+        c.fillStyle = '#180508'; c.fillRect(5, 13, 55, 20); c.fillRect(64, 13, 55, 20);
+        c.strokeStyle = '#ef4444'; c.lineWidth = 1.1; c.strokeRect(5, 13, 55, 20); c.strokeRect(64, 13, 55, 20);
+        c.fillStyle = '#ff4d5e'; c.font = 'bold 10.5px monospace'; c.textAlign = 'center';
+        c.fillText(cfg.psu1, 32.5, 27); c.fillText(cfg.psu2, 91.5, 27);
+        // Status badges
+        c.fillStyle = cfg.serOn ? '#10b981' : '#334155'; c.fillRect(6, 38, 22, 10);
+        c.fillStyle = '#f8fafc'; c.font = 'bold 6.5px monospace'; c.fillText('SER', 17, 45.5);
+        c.fillStyle = '#94a3b8'; c.font = 'bold 5.5px monospace';
+        c.fillText('+CH1  -CH1  +CH2  -CH2  +5V', 62, 79);
+      });
+
+      // Front 3D cylindrical knobs, buttons & 5 banana jacks (only when front-facing!)
+      const fCheck = proj3(-162, 45, -50, w, h).depth < proj3(-162, 45, -125, w, h).depth;
+      if (fCheck) {
+        addBox(hw, -201, 41, -48.5, 16, 12, 4.5, cfg.serOn ? '#10b981' : '#475569');
+        addCylZ(hw, -166, 41, -50.5, 8.5, 8.5, 10, '#cbd5e1', '#e2e8f0'); // Volt knob
+        addCylZ(hw, -138, 41, -50.5, 8.5, 8.5, 10, '#cbd5e1', '#e2e8f0'); // Curr knob
+        addBox(hw, -112, 41, -48.5, 16, 12, 4.5, '#ef4444'); // ON/OFF
+        const jacks = [[-198,'#ef4444'],[-178,'#111827'],[-157,'#ef4444'],[-136,'#10b981'],[-115,'#facc15']];
+        jacks.forEach(([bx, col]) => {
+          addCylZ(hw, bx, 17, -50.5, 5.2, 7.5, 8, col, '#e2e8f0');
+        });
+        renderFaceList(ctx, hw, w, h);
+      }
+      // Rear 3D cooling fan + AC socket (visible when rotated 360° behind!)
+      drawRearFanDecal(ctx, -222, -102, 8, 82, -125.4, 'RS-D3305P', w, h);
+    }
+  });
+
+  // 2) FUNCTION GENERATOR HAMEG HM8150 (center: x = 0, z = -88)
+  assemblies.push({
+    depth: proj3(0, 38, -88, w, h).depth,
+    render: () => {
+      const body = [], hw = [];
+      [[-56,-116],[56,-116],[-56,-60],[56,-60]].forEach(([fx,fz]) => addCylY(body, fx, -5, fz, 5, 5.8, 4, 6, '#1e293b'));
+      addBox(body, 0, 39, -88, 134, 80, 74, '#dce4ef', 'rgba(15,23,42,0.38)', { front: '#1e293b', back: '#243044' });
+      renderFaceList(ctx, body, w, h);
+
+      drawSurfaceDecal(ctx, [-60, 74, -50.6], [60, 74, -50.6], [60, 4, -50.6], [-60, 4, -50.6], 120, 70, w, h, (c) => {
+        c.fillStyle = '#0f172a'; c.fillRect(0, 0, 120, 70);
+        c.fillStyle = '#94a3b8'; c.font = 'bold 6.5px sans-serif'; c.textAlign = 'left';
+        c.fillText('HAMEG · HM8150 SYNTH', 5, 9);
+        // VFD Green-Cyan display
+        c.fillStyle = '#062024'; c.fillRect(6, 13, 108, 20);
+        c.strokeStyle = '#14b8a6'; c.lineWidth = 1.2; c.strokeRect(6, 13, 108, 20);
+        c.fillStyle = '#34f5c5'; c.font = 'bold 10.5px monospace'; c.textAlign = 'center';
+        c.fillText(cfg.genTxt, 60, 27);
+        c.fillStyle = '#94a3b8'; c.font = 'bold 5.5px monospace';
+        c.fillText('FUNC  FREQ  AMPL  OFFS   OUT "T"', 60, 66);
+      });
+
+      const fCheck = proj3(0, 39, -50, w, h).depth < proj3(0, 39, -125, w, h).depth;
+      if (fCheck) {
+        // Tactile function keys
+        [[-44,'#38bdf8'],[-26,'#38bdf8'],[-8,'#f59e0b']].forEach(([bx, col]) => addBox(hw, bx, 23, -48.5, 13, 9, 4, col));
+        // Ribbed 3D rotary encoder dial
+        addCylZ(hw, 14, 24, -50.5, 10.5, 9, 12, '#94a3b8', '#e2e8f0');
+        // Realistic 3D metallic BNC jack + Brass/Gold "T" Splitter!
+        addCylZ(hw, 42, 19, -50.5, 4.4, 14, 8, '#cbd5e1', '#f8fafc');
+        addCylX(hw, 30, 19, -37, 4.6, 24, 8, '#facc15', '#fef08a');
+        renderFaceList(ctx, hw, w, h);
+      }
+      drawRearFanDecal(ctx, -58, 58, 8, 70, -125.4, 'HAMEG HM8150', w, h);
+    }
+  });
+
+  // 3) OSCILLOSCOPE TEKTRONIX TBS 1052B-EDU (right: x = +162, z = -88)
+  assemblies.push({
+    depth: proj3(162, 50, -88, w, h).depth,
+    render: () => {
+      const body = [], hw = [];
+      [[102,-116],[222,-116],[102,-60],[222,-60]].forEach(([fx,fz]) => addCylY(body, fx, -5, fz, 5.5, 6.2, 4, 6, '#1e293b'));
+      addBox(body, 162, 51, -88, 142, 104, 74, '#d4dde8', 'rgba(15,23,42,0.38)', { front: '#1e293b', back: '#243044' });
+      // Top carrying handle
+      addBox(body, 122, 109, -88, 8, 12, 10, '#64748b');
+      addBox(body, 202, 109, -88, 8, 12, 10, '#64748b');
+      addBox(body, 162, 114, -88, 88, 6, 12, '#475569');
+      renderFaceList(ctx, body, w, h);
+
+      // Live 3D perspective Tektronix LCD screen
+      drawSurfaceDecal(ctx, [98, 97, -50.6], [226, 97, -50.6], [226, 4, -50.6], [98, 4, -50.6], 128, 93, w, h, (c) => {
+        c.fillStyle = '#0f172a'; c.fillRect(0, 0, 128, 93);
+        c.fillStyle = '#38bdf8'; c.font = 'bold 6.5px sans-serif'; c.textAlign = 'left';
+        c.fillText('Tektronix TBS 1052B-EDU', 5, 9);
+        // Scope screen area
+        const sx = 6, sy = 14, sw = 82, sh = 50;
+        c.fillStyle = '#030b19'; c.fillRect(sx, sy, sw, sh);
+        c.strokeStyle = 'rgba(148,163,184,0.22)'; c.lineWidth = 0.7;
+        for (let i = 1; i < 8; i++) { c.beginPath(); c.moveTo(sx + sw*i/8, sy); c.lineTo(sx + sw*i/8, sy+sh); c.stroke(); }
+        for (let j = 1; j < 6; j++) { c.beginPath(); c.moveTo(sx, sy + sh*j/6); c.lineTo(sx+sw, sy + sh*j/6); c.stroke(); }
+        // Live CH2 (cyan) + CH1 (yellow) waves in true 3D screen space!
+        c.beginPath();
+        for (let i = 0; i <= 32; i++) {
+          const wx = sx + 3 + (i/32)*(sw - 6);
+          const wy = sy + sh/2 + Math.sin(i*0.48 + animT*0.14) * sh*0.32;
+          i === 0 ? c.moveTo(wx, wy) : c.lineTo(wx, wy);
+        }
+        c.strokeStyle = '#38bdf8'; c.lineWidth = 1.8; c.stroke();
+        c.beginPath();
+        for (let i = 0; i <= 32; i++) {
+          const wx = sx + 3 + (i/32)*(sw - 6);
+          const wy = sy + sh/2 - Math.sin(i*0.48 + animT*0.14) * sh*0.18;
+          i === 0 ? c.moveTo(wx, wy) : c.lineTo(wx, wy);
+        }
+        c.strokeStyle = '#facc15'; c.lineWidth = 1.5; c.stroke();
+        c.strokeStyle = '#38bdf8'; c.lineWidth = 1.1; c.strokeRect(sx, sy, sw, sh);
+        c.fillStyle = '#facc15'; c.font = 'bold 5.5px monospace'; c.fillText('CH1 1X', 18, 88);
+        c.fillStyle = '#38bdf8'; c.fillText('CH2 1X', 56, 88);
+      });
+
+      const fCheck = proj3(162, 51, -50, w, h).depth < proj3(162, 51, -125, w, h).depth;
+      if (fCheck) {
+        // 3D cylindrical knobs (CH1 yellow, CH2 cyan, SEC/DIV slate) + Math button + 2 BNC jacks
+        addCylZ(hw, 206, 72, -50.5, 6.8, 7.5, 10, '#facc15', '#fef08a');
+        addCylZ(hw, 206, 52, -50.5, 6.8, 7.5, 10, '#38bdf8', '#bae6fd');
+        addCylZ(hw, 206, 32, -50.5, 6.0, 7.0, 10, '#94a3b8', '#e2e8f0');
+        addBox(hw, 190, 19, -48.5, 10, 8, 4, '#ef4444'); // Math M
+        addCylZ(hw, 128, 19, -50.5, 5.2, 8.5, 8, '#cbd5e1', '#facc15'); // CH1 BNC
+        addCylZ(hw, 164, 19, -50.5, 5.2, 8.5, 8, '#cbd5e1', '#38bdf8'); // CH2 BNC
+        renderFaceList(ctx, hw, w, h);
+      }
+      drawRearFanDecal(ctx, 102, 222, 10, 94, -125.4, 'TEK TBS1052B', w, h);
+    }
+  });
+
+  // 4) PROTOBOARD GL-23 + HIGH-DETAIL 3D ELECTRONIC COMPONENTS (front: x = 0, z = +72)
+  assemblies.push({
+    depth: proj3(0, 12, 72, w, h).depth,
+    render: () => {
+      // Sub-layer A: Cobalt-blue beveled base + 4 feet + 4 corner screw heads
+      const base = [];
+      [[-112,8],[112,8],[-112,132],[112,132]].forEach(([fx,fz]) => addCylY(base, fx, -5, fz, 5.5, 5.5, 2.5, 6, '#0f172a'));
+      addBox(base, 0, 2.5, 70, 250, 10, 144, '#1d4ed8', 'rgba(147,197,253,0.48)', { top: '#2563eb', bot: '#1e3a8a' });
+      [[-114,10],[114,10],[-114,130],[114,130]].forEach(([sx,sz]) => addCylY(base, sx, 7.6, sz, 3.2, 3.2, 1.4, 6, '#cbd5e1', '#f8fafc'));
+      renderFaceList(ctx, base, w, h);
+
+      // Sub-layer B: Pure-white ABS breadboard body + central DIP trench
+      const board = [];
+      addBox(board, 0, 11, 86, 220, 7.5, 96, '#f8fafc', 'rgba(100,116,139,0.5)', { top: '#ffffff', bot: '#cbd5e1' });
+      addBox(board, 0, 15.1, 86, 218, 1.1, 7.5, '#cbd5e1', 'rgba(100,116,139,0.35)');
+      renderFaceList(ctx, board, w, h);
+
+      // Crisp 3D-projected power rails + hole matrix on top of white breadboard
+      if (cam.pitch > -0.02) {
+        const drawLine3 = (a, b, col, lw) => {
+          const pa = proj3(a[0], a[1], a[2], w, h), pb = proj3(b[0], b[1], b[2], w, h);
+          ctx.strokeStyle = col; ctx.lineWidth = lw;
+          ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+        };
+        drawLine3([-102, 15.0, 44], [102, 15.0, 44], '#ef4444', 2.2);
+        drawLine3([-102, 15.0, 48], [102, 15.0, 48], '#2563eb', 1.4);
+        drawLine3([-102, 15.0, 124], [102, 15.0, 124], '#ef4444', 1.4);
+        drawLine3([-102, 15.0, 128], [102, 15.0, 128], '#2563eb', 2.2);
+
+        ctx.fillStyle = '#334155';
+        const stepX = cam.zoom > 2.2 ? 9 : 11;
+        for (let hx = -95; hx <= 95; hx += stepX) {
+          [55, 62, 69, 76, 96, 103, 110, 117].forEach(hz => {
+            const hp = proj3(hx, 15.0, hz, w, h);
+            const sz = Math.max(1.4, 1.9 * hp.s);
+            ctx.fillRect(hp.x - sz/2, hp.y - sz/2, sz, sz);
+          });
+        }
+      }
+
+      // Sub-layer C: 5 Cylindrical Binding Posts + High-Detail 3D Components (sorted back-to-front!)
+      const parts = [];
+      const posts = [
+        { x: -80, col: '#1f2937' }, { x: -40, col: '#dc2626' }, { x: 0, col: '#059669' },
+        { x:  40, col: '#eab308' }, { x:  80, col: '#0284c7' }
+      ];
+      posts.forEach(p => {
+        parts.push({
+          depth: proj3(p.x, 18, 22, w, h).depth,
+          render: () => {
+            const f = [];
+            addCylY(f, p.x, 7.6, 22, 9.2, 8.6, 3.2, 6, '#cbd5e1', '#e2e8f0'); // Hex nut base
+            addCylY(f, p.x, 10.8, 22, 7.8, 7.2, 12.5, 10, p.col, p.col);       // Ribbed colored knob
+            addCylY(f, p.x, 23.3, 22, 4.2, 3.6, 5.5, 8, '#e2e8f0', '#fbbf24'); // Brass/metal terminal tip
+            renderFaceList(ctx, f, w, h);
+          }
+        });
+      });
+
+      if (mode3d === 'bjt' || mode3d === 'ri') {
+        // BC547B TO-92 Transistor (D-shaped flat front + 3 metal legs C, B, E!)
+        parts.push({
+          depth: proj3(10, 24, 86, w, h).depth,
+          render: () => {
+            const f = []; addTO92(f, 10, 22, 86, 8.5, 14); renderFaceList(ctx, f, w, h);
+            drawSurfaceDecal(ctx, [2, 35, 90.4], [18, 35, 90.4], [18, 23, 90.4], [2, 23, 90.4], 32, 24, w, h, c => {
+              c.fillStyle = '#e2e8f0'; c.font = 'bold 7.5px monospace'; c.textAlign = 'center';
+              c.fillText('BC547B', 16, 11);
+              c.fillStyle = '#38bdf8'; c.font = 'bold 6.5px monospace';
+              c.fillText('C  B  E', 16, 21);
+            });
+          }
+        });
+        // 4 Color-Banded 3D Axial Resistors (R1, R2, RC, RE)
+        const resList = [
+          [-28, 69, ['#ef4444','#ef4444','#f97316','#eab308']], // R1 22k
+          [-28, 103, ['#92400e','#111827','#f97316','#eab308']], // R2 10k
+          [ 46, 69, ['#ef4444','#ef4444','#ef4444','#eab308']], // RC 2.2k
+          [ 46, 103, ['#92400e','#111827','#ef4444','#eab308']]  // RE 1k
+        ];
+        resList.forEach(([rx, rz, bands]) => {
+          parts.push({
+            depth: proj3(rx, 20, rz, w, h).depth,
+            render: () => { const f = []; addResistor3D(f, rx, 15, rz, 19, bands); renderFaceList(ctx, f, w, h); }
+          });
+        });
+        // 2 Electrolytic Capacitors (C1 input, C2 output)
+        [[-58, 104, 6.2, 16, '#1e3a8a'], [80, 70, 6.2, 16, '#0f766e']].forEach(([cx, cz, r, ch, col]) => {
+          parts.push({
+            depth: proj3(cx, 23, cz, w, h).depth,
+            render: () => { const f = []; addCap3D(f, cx, 15, cz, r, ch, col); renderFaceList(ctx, f, w, h); }
+          });
+        });
+        // Blue Bourns Trimmer Potentiometer
+        parts.push({
+          depth: proj3(-64, 24, 68, w, h).depth,
+          render: () => { const f = []; addTrimmer3D(f, -64, 15, 68); renderFaceList(ctx, f, w, h); }
+        });
+        // In Ri mode: bright red-coded Raux 10k in series at input
+        if (mode3d === 'ri') {
+          parts.push({
+            depth: proj3(-86, 20, 86, w, h).depth,
+            render: () => { const f = []; addResistor3D(f, -86, 15, 86, 22, ['#92400e','#111827','#f97316','#eab308'], '#fca5a5'); renderFaceList(ctx, f, w, h); }
+          });
+        }
+      } else {
+        // DIP-8 AO Chip (TL081 / LM741) with 8 gull-wing pins + top silkscreen!
+        parts.push({
+          depth: proj3(0, 22, 86, w, h).depth,
+          render: () => {
+            const f = []; addDIP8(f, 0, 15, 86); renderFaceList(ctx, f, w, h);
+            drawSurfaceDecal(ctx, [-18, 27.8, 78], [18, 27.8, 78], [18, 27.8, 94], [-18, 27.8, 94], 72, 32, w, h, c => {
+              c.fillStyle = '#e2e8f0'; c.font = 'bold 11px monospace'; c.textAlign = 'center';
+              c.fillText('TL081 / 741', 38, 19);
+              c.fillStyle = '#38bdf8'; c.font = 'bold 6.5px monospace';
+              c.fillText('1 · · · 4   5 · · · 8', 38, 29);
+            });
+          }
+        });
+        // Blue Bourns Trimmer Potentiometer (R feedback)
+        parts.push({
+          depth: proj3(-56, 24, 68, w, h).depth,
+          render: () => { const f = []; addTrimmer3D(f, -56, 15, 68); renderFaceList(ctx, f, w, h); }
+        });
+        // Color-banded input resistor R3
+        parts.push({
+          depth: proj3(-56, 20, 104, w, h).depth,
+          render: () => { const f = []; addResistor3D(f, -56, 15, 104, 21, ['#92400e','#111827','#ef4444','#eab308']); renderFaceList(ctx, f, w, h); }
+        });
+        // Output capacitor / feedback cap
+        parts.push({
+          depth: proj3(58, 23, 86, w, h).depth,
+          render: () => { const f = []; addCap3D(f, 58, 15, 86, 6.2, 16, '#1e3a8a'); renderFaceList(ctx, f, w, h); }
+        });
+        // Extra DAC weighted resistor ladder in DAC mode
+        if (mode3d === 'dac') {
+          [[-86, 76, ['#92400e','#92400e','#ef4444','#eab308']], [-86, 104, ['#ef4444','#ef4444','#ef4444','#eab308']]].forEach(([rx, rz, bands]) => {
+            parts.push({
+              depth: proj3(rx, 20, rz, w, h).depth,
+              render: () => { const f = []; addResistor3D(f, rx, 15, rz, 19, bands); renderFaceList(ctx, f, w, h); }
+            });
+          });
+        }
+      }
+
+      parts.sort((a, b) => b.depth - a.depth);
+      parts.forEach(p => p.render());
+
+      // Arched colored jumper wires connecting binding posts to rails & pins
+      const jumpers = [
+        { a: [-80, 17, 26], b: [-80, 15.5, 126], col: '#111827' },
+        { a: [-40, 17, 26], b: [-40, 15.5,  44], col: '#ef4444' },
+        { a: [ 40, 17, 26], b: [-46, 17.5,  86], col: '#eab308' },
+        { a: [ 80, 17, 26], b: [ 30, 17.5,  76], col: '#0284c7' }
+      ];
+      if (mode3d === 'ao' || mode3d === 'dac') jumpers.push({ a: [0, 17, 26], b: [15, 17.5, 100], col: '#10b981' });
+      jumpers.forEach(j => {
+        const pA = proj3(j.a[0], j.a[1], j.a[2], w, h);
+        const pM = proj3((j.a[0]+j.b[0])/2, 29, (j.a[2]+j.b[2])/2, w, h);
+        const pB = proj3(j.b[0], j.b[1], j.b[2], w, h);
+        ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.quadraticCurveTo(pM.x, pM.y, pB.x, pB.y);
+        ctx.strokeStyle = j.col; ctx.lineWidth = Math.max(2.2, 2.2 * cam.zoom * 0.78); ctx.stroke();
+      });
+    }
+  });
+
+  // 5) 3D ANIMATED CABLES (sorted accurately in depth with instruments & protoboard!)
+  const drawCableCurve = (p0, p1, arch, color, outline, dim, glow) => {
+    const mid = [(p0[0]+p1[0])/2, Math.max(p0[1], p1[1]) + arch, (p0[2]+p1[2])/2];
+    const pts = [];
+    for (let i = 0; i <= 28; i++) {
+      const t = i/28, it = 1 - t;
+      pts.push(proj3(
+        it*it*p0[0] + 2*it*t*mid[0] + t*t*p1[0],
+        it*it*p0[1] + 2*it*t*mid[1] + t*t*p1[1],
+        it*it*p0[2] + 2*it*t*mid[2] + t*t*p1[2], w, h
+      ));
+    }
+    ctx.save();
+    ctx.globalAlpha = dim ? 0.14 : 1.0;
+    if (glow) {
+      ctx.beginPath(); pts.forEach((p,i) => i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y));
+      ctx.strokeStyle = color === '#111827' ? '#ffffff' : color;
+      ctx.lineWidth = 12; ctx.globalAlpha = 0.28; ctx.stroke();
+      ctx.globalAlpha = 1.0;
+    }
+    if (outline) {
+      ctx.beginPath(); pts.forEach((p,i) => i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y));
+      ctx.strokeStyle = outline; ctx.lineWidth = 6.5; ctx.stroke();
+    }
+    ctx.beginPath(); pts.forEach((p,i) => i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y));
+    ctx.strokeStyle = color; ctx.lineWidth = glow ? 4.6 : 3.4; ctx.stroke();
+
+    // Banana / BNC plug caps at ends
+    [pts[0], pts[pts.length - 1]].forEach(ep => {
+      ctx.beginPath(); ctx.arc(ep.x, ep.y, Math.max(3, 3.8 * ep.s), 0, Math.PI*2);
+      ctx.fillStyle = color; ctx.fill();
+      ctx.strokeStyle = outline || '#f8fafc'; ctx.lineWidth = 1.2; ctx.stroke();
+    });
+
+    if (!dim) {
+      const idx = Math.floor((animT * 0.5) % 28);
+      const dp = pts[idx];
+      ctx.beginPath(); ctx.arc(dp.x, dp.y, glow ? 5.5 : 3.8, 0, Math.PI*2);
+      ctx.fillStyle = '#ffffff'; ctx.fill();
+    }
+    ctx.restore();
+  };
+
+  const frontHemi = Math.cos(cam.yaw) > -0.15;
+  cfg.cables.forEach(cb => {
+    const isFoc = focusCable === cb.id, isDim = focusCable !== 'all' && !isFoc;
+    const mx = (cb.p0[0] + cb.p1[0]) / 2;
+    const my = Math.max(cb.p0[1], cb.p1[1]) + cb.arch * 0.5;
+    const mz = (cb.p0[2] + cb.p1[2]) / 2;
+    // In front hemisphere cables arch over binding posts; in rear hemisphere instruments occlude cables!
+    const cableDepth = proj3(mx, my, mz, w, h).depth - (frontHemi ? 95 : 0);
+    assemblies.push({
+      depth: cableDepth,
+      render: () => {
+        drawCableCurve(cb.p0, cb.p1, cb.arch, cb.color, cb.outline, isDim, isFoc);
+        if (cb.extra) drawCableCurve(cb.extra.p0, cb.extra.p1, cb.extra.arch, cb.color, cb.outline, isDim, isFoc);
+      }
+    });
+  });
+
+  // Sort ALL assemblies + cables back-to-front by camera-space depth!
+  assemblies.sort((a, b) => b.depth - a.depth);
+  assemblies.forEach(a => a.render());
+
+  // 6) NON-OVERLAPPING FLOATING CALLOUTS WITH LEADER PINS (hide bench tags in deep Macro Chip zoom)
+  const drawTag = (ax, ay, az, offsetY, text, accent) => {
+    const pa = proj3(ax, ay, az, w, h);
+    if (pa.x < -40 || pa.x > w + 40 || pa.y < -20 || pa.y > h + 20) return;
+    ctx.font = 'bold 12px system-ui, sans-serif';
+    const tw = ctx.measureText(text).width + 16;
+    const rx = Math.max(8, Math.min(w - tw - 8, pa.x - tw/2));
+    const ry = Math.max(44, Math.min(h - 72, pa.y + offsetY));
+    ctx.strokeStyle = accent; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(rx + tw/2, offsetY < 0 ? ry + 22 : ry); ctx.stroke();
+    ctx.beginPath(); ctx.arc(pa.x, pa.y, 3, 0, Math.PI*2); ctx.fillStyle = accent; ctx.fill();
+    ctx.fillStyle = 'rgba(7, 13, 27, 0.92)';
+    ctx.strokeStyle = accent; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(rx, ry, tw, 22, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f8fafc'; ctx.textAlign = 'center';
+    ctx.fillText(text, rx + tw/2, ry + 15);
+  };
+
+  const rearLowView = (Math.cos(cam.yaw) < -0.35 && cam.pitch < 0.75);
+  if (focusCable === 'all') {
+    if (cam.zoom < 2.7) {
+      drawTag(-162, 92, -88, -32, 'FUENTE RS-D3305P', '#ef4444');
+      drawTag(   0, 80, -88, -38, 'GEN HAMEG + "T"',  '#facc15');
+      drawTag( 162, 114,-88, -30, 'OSC TEKTRONIX',    '#38bdf8');
+      if (!rearLowView) {
+        drawTag( 0, 10, 142,  10, mode3d==='bjt'?'PROTOBOARD · BC547B':mode3d==='ri'?'PROTOBOARD · Raux 10k':'PROTOBOARD · AO DIP-8', '#10b981');
+      }
+    } else {
+      // Macro Chip labels!
+      if (mode3d === 'bjt' || mode3d === 'ri') {
+        drawTag( 10, 36,  86, -30, 'BC547B (1:C · 2:B · 3:E)', '#38bdf8');
+        drawTag(-64, 35,  68, -28, 'Potenciómetro R', '#0ea5e9');
+        drawTag(-58, 32, 104,  18, 'Condensador C1 (-)', '#facc15');
+      } else {
+        drawTag(  0, 29,  86, -32, 'DIP-8: Pin7(+15V) · Pin4(-15V) · Pin6(Vo)', '#10b981');
+        drawTag(-56, 35,  68, -28, 'Potenciómetro R', '#0ea5e9');
+        drawTag( 58, 32,  86,  18, 'Condensador', '#facc15');
+      }
+    }
+  } else {
+    const c = cfg.cables.find(x => x.id === focusCable);
+    if (c) {
+      const acc = c.color === '#111827' ? '#e2e8f0' : c.color;
+      drawTag(c.p0[0], c.p0[1] + 6, c.p0[2], -46, '📤 ' + c.from, acc);
+      drawTag(c.p1[0], c.p1[1] + 4, c.p1[2],  24, '📥 ' + c.to.split('→')[0].trim(), acc);
+    }
+  }
+}
+
+/* ============================================================================
+   TAB 0: INTERACTIVE FRONT PANELS (4 LAB INSTRUMENTS)
+   ============================================================================ */
+let activeGear = 'psu', activeHotspot = 'ser';
+const gearData = {
+  psu: {
+    defaultSpot: 'ser',
+    svg: `<svg viewBox="0 0 470 195" class="w-full h-auto">
+      <rect x="6" y="6" width="458" height="183" rx="14" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+      <text x="22" y="28" fill="#94a3b8" font-size="12" font-weight="bold">RS PRO RS-D3305P · FUENTE DE ALIMENTACIÓN DC</text>
+      <rect x="22" y="38" width="194" height="40" rx="8" fill="#180609" stroke="#7f1d1d"/>
+      <text x="119" y="65" text-anchor="middle" fill="#ff4d5e" font-size="18" font-family="monospace" font-weight="bold">CH1  15.00 V</text>
+      <rect x="234" y="38" width="194" height="40" rx="8" fill="#180609" stroke="#7f1d1d"/>
+      <text x="331" y="65" text-anchor="middle" fill="#ff4d5e" font-size="18" font-family="monospace" font-weight="bold">CH2  15.00 V</text>
+      <g class="hotspot" data-spot="ser">
+        <rect x="22" y="92" width="90" height="34" rx="8" fill="#10b981" fill-opacity="0.22" stroke="#10b981" stroke-width="2"/>
+        <text x="67" y="113" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="bold">SER (±15V)</text>
+      </g>
+      <g class="hotspot" data-spot="onoff">
+        <rect x="366" y="92" width="82" height="34" rx="8" fill="#ef4444" fill-opacity="0.22" stroke="#ef4444" stroke-width="2"/>
+        <text x="407" y="113" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="bold">On / Off</text>
+      </g>
+      <g class="hotspot" data-spot="ch12">
+        <rect x="116" y="136" width="184" height="42" rx="8" fill="#0ea5e9" fill-opacity="0.18" stroke="#38bdf8" stroke-width="2"/>
+        <circle cx="142" cy="150" r="6" fill="#ef4444"/><text x="142" y="172" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="bold">+1</text>
+        <circle cx="184" cy="150" r="6" fill="#111827" stroke="#cbd5e1"/><text x="184" y="172" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="bold">-1</text>
+        <circle cx="230" cy="150" r="6" fill="#ef4444"/><text x="230" y="172" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="bold">+2</text>
+        <circle cx="272" cy="150" r="6" fill="#10b981"/><text x="272" y="172" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="bold">-2</text>
+      </g>
+      <g class="hotspot" data-spot="ch3">
+        <rect x="312" y="138" width="136" height="38" rx="8" fill="#facc15" fill-opacity="0.2" stroke="#facc15" stroke-width="2"/>
+        <text x="380" y="161" text-anchor="middle" fill="#fde047" font-size="12" font-weight="bold">CH3: 5V (DAC)</text>
+      </g>
+    </svg>`,
+    spots: {
+      ser:   { title: 'Botón SER (Modo Serie Simétrico)', when: 'Obligatorio en P4 y P5 (Operacionales).', body: 'Une internamente -CH1 con +CH2. Ajusta 15.00V y obtienes +15V (+CH1), 0V (-CH1) y -15V (-CH2). En P1-P3 déjalo APAGADO.' },
+      onoff: { title: 'Botón On / Off (Salida)', when: 'En TODAS las prácticas.', body: 'Mantén la salida APAGADA mientras pinchas piezas o mueves cables. Enciéndela solo al medir vigilando que la corriente (A) no marque cortocircuito.' },
+      ch12:  { title: 'Bornas CH1 y CH2', when: 'P1-P3 (solo CH1) · P4-P5 (CH1 y CH2).', body: 'Simple: +CH1 (Rojo) y -CH1 (Negro). Simétrica ±15V: +CH1 (Rojo = +15V), -CH1 (Negro = 0V) y -CH2 (Verde = -15V).' },
+      ch3:   { title: 'Canal Fijo CH3 (5V)', when: 'Solo en el DAC de la Práctica 4.', body: 'Selecciona 5V. ¡IMPORTANTE! Conecta también -CH3 a la borna NEGRA de masa o los +5V quedarán flotando.' }
+    }
+  },
+  gen: {
+    defaultSpot: 'func',
+    svg: `<svg viewBox="0 0 470 195" class="w-full h-auto">
+      <rect x="6" y="6" width="458" height="183" rx="14" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+      <text x="22" y="28" fill="#94a3b8" font-size="12" font-weight="bold">HAMEG HM8150 · GENERADOR DE FUNCIONES</text>
+      <rect x="22" y="38" width="256" height="44" rx="8" fill="#072224" stroke="#0d9488"/>
+      <text x="150" y="66" text-anchor="middle" fill="#34f5c5" font-size="18" font-family="monospace" font-weight="bold">1.0000kHz  2.00V</text>
+      <g class="hotspot" data-spot="func"><rect x="22" y="102" width="132" height="38" rx="8" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-width="2"/><text x="88" y="125" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="bold">FUNCTION (~ / ⊓⊔)</text></g>
+      <g class="hotspot" data-spot="ampl"><rect x="164" y="102" width="114" height="38" rx="8" fill="#facc15" fill-opacity="0.2" stroke="#facc15" stroke-width="2"/><text x="221" y="125" text-anchor="middle" fill="#fde047" font-size="12" font-weight="bold">FREQ / AMPL</text></g>
+      <g class="hotspot" data-spot="offset"><rect x="294" y="40" width="154" height="40" rx="8" fill="#f59e0b" fill-opacity="0.2" stroke="#f59e0b" stroke-width="2"/><text x="371" y="64" text-anchor="middle" fill="#fcd34d" font-size="12" font-weight="bold">OFFSET (DC)</text></g>
+      <g class="hotspot" data-spot="out"><rect x="294" y="102" width="154" height="60" rx="8" fill="#10b981" fill-opacity="0.2" stroke="#10b981" stroke-width="2"/><text x="371" y="126" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="bold">OUTPUT (50Ω + "T")</text><text x="371" y="146" text-anchor="middle" fill="#94a3b8" font-size="12">Activar / Cortar señal</text></g>
+    </svg>`,
+    spots: {
+      func:   { title: 'FUNCTION (Forma de onda)', when: 'Todas las prácticas.', body: 'Usa SENOIDAL (~) en casi todo. Cambia a CUADRADA (⊓⊔) a 1 kHz solo para medir el Slew Rate en la Práctica 5.' },
+      ampl:   { title: 'FREQ y AMPL (Ruleta)', when: 'Todas las prácticas.', body: 'El valor del display es PICO A PICO en vacío (vg). En Emisor Común con C2 (P2) usa el mínimo (20 mVpp).' },
+      offset: { title: 'Botón OFFSET', when: 'Solo en P4 (Inversor con +3V de offset).', body: 'Añade tensión continua DC. ¡Comprueba que OFFSET esté APAGADO en P1, P2, P3 y P5!' },
+      out:    { title: 'OUTPUT + Conector "T"', when: 'Siempre que inyectes señal AC.', body: 'Enchufa una "T" BNC aquí: un cable BNC-BNC a CH1 y un BNC-banana a borna AMARILLA y NEGRA. ¡Recuerda pulsar OUTPUT!' }
+    }
+  },
+  osc: {
+    defaultSpot: 'probe',
+    svg: `<svg viewBox="0 0 470 195" class="w-full h-auto">
+      <rect x="6" y="6" width="458" height="183" rx="14" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+      <text x="22" y="28" fill="#94a3b8" font-size="12" font-weight="bold">TEKTRONIX TBS 1052B-EDU · OSCILOSCOPIO</text>
+      <rect x="22" y="38" width="174" height="118" rx="8" fill="#050c1a" stroke="#1e3a5f"/>
+      <path d="M30,97 Q52,55 74,97 T118,97 T162,97" fill="none" stroke="#facc15" stroke-width="2.2"/>
+      <path d="M30,97 Q52,139 74,97 T118,97 T162,97" fill="none" stroke="#38bdf8" stroke-width="2.2"/>
+      <g class="hotspot" data-spot="probe"><rect x="210" y="38" width="118" height="34" rx="8" fill="#facc15" fill-opacity="0.2" stroke="#facc15" stroke-width="2"/><text x="269" y="59" text-anchor="middle" fill="#fde047" font-size="12" font-weight="bold">1/2 (1X · CC/CA)</text></g>
+      <g class="hotspot" data-spot="meas"><rect x="336" y="38" width="112" height="34" rx="8" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-width="2"/><text x="392" y="59" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="bold">Measure / Cursor</text></g>
+      <g class="hotspot" data-spot="acq"><rect x="210" y="84" width="118" height="34" rx="8" fill="#10b981" fill-opacity="0.2" stroke="#10b981" stroke-width="2"/><text x="269" y="105" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="bold">Acquire (Prom 16)</text></g>
+      <g class="hotspot" data-spot="math"><rect x="336" y="84" width="112" height="34" rx="8" fill="#ef4444" fill-opacity="0.22" stroke="#ef4444" stroke-width="2"/><text x="392" y="105" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="bold">Math (M roja)</text></g>
+      <g class="hotspot" data-spot="trig"><rect x="210" y="130" width="238" height="36" rx="8" fill="#a855f7" fill-opacity="0.2" stroke="#a855f7" stroke-width="2"/><text x="329" y="152" text-anchor="middle" fill="#d8b4fe" font-size="12" font-weight="bold">Trigger (Fuente) · ¡Sin Autoset!</text></g>
+    </svg>`,
+    spots: {
+      probe: { title: 'Botones 1 y 2: Sonda 1X y Acoplo CC/CA', when: 'LO PRIMERO antes de medir.', body: 'Pon Sonda = 1X en ambos canales. Acoplo CC (DC) para P1, P4 y Slew Rate; Acoplo CA (AC) para P2, P3 y filtros.' },
+      meas:  { title: 'Measure y Cursor', when: 'En todas las medidas.', body: 'Usa "Amplitud" (mide Vpp limpia) y "Medio" (continua DC). En P4 añade "Máx." y "Mín.". En P5 (SR) usa Cursor.' },
+      acq:   { title: 'Acquire → Promedio 16', when: 'Señales pequeñas (20 mVpp en P2).', body: 'Elimina el ruido al instante para leer amplitudes fiables.' },
+      math:  { title: 'Botón Rojo M (Math: CH1 - CH2)', when: 'Impedancia de Entrada Ri (P3).', body: 'Resta v1 - v2 en Raux. Pon CH1 y CH2 en la MISMA escala V/div.' },
+      trig:  { title: 'Trigger Menu → Fuente', when: 'Si la señal tiembla.', body: 'Dispara con el canal de mayor amplitud (CH2). No pulses Autoset en P1 ni en Math de P3.' }
+    }
+  },
+  dmm: {
+    defaultSpot: 'vdc',
+    svg: `<svg viewBox="0 0 470 195" class="w-full h-auto">
+      <rect x="6" y="6" width="458" height="183" rx="14" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+      <text x="22" y="28" fill="#94a3b8" font-size="12" font-weight="bold">MULTÍMETRO DIGITAL (POLÍMETRO)</text>
+      <g class="hotspot" data-spot="vdc"><rect x="22" y="48" width="136" height="56" rx="10" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-width="2"/><text x="90" y="72" text-anchor="middle" fill="#7dd3fc" font-size="13" font-weight="bold">V DC (Tensiones)</text><text x="90" y="92" text-anchor="middle" fill="#94a3b8" font-size="12">Punto Q y DAC</text></g>
+      <g class="hotspot" data-spot="ohm"><rect x="168" y="48" width="136" height="56" rx="10" fill="#f59e0b" fill-opacity="0.2" stroke="#f59e0b" stroke-width="2"/><text x="236" y="72" text-anchor="middle" fill="#fcd34d" font-size="13" font-weight="bold">Ω (Resistencias)</text><text x="236" y="92" text-anchor="middle" fill="#94a3b8" font-size="12">R reales y Ro</text></g>
+      <g class="hotspot" data-spot="hfe"><rect x="314" y="48" width="134" height="56" rx="10" fill="#10b981" fill-opacity="0.2" stroke="#10b981" stroke-width="2"/><text x="381" y="72" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="bold">Zócalo hFE (β)</text><text x="381" y="92" text-anchor="middle" fill="#94a3b8" font-size="12">BC547B (P3)</text></g>
+      <g class="hotspot" data-spot="curr"><rect x="22" y="120" width="426" height="48" rx="10" fill="#ef4444" fill-opacity="0.18" stroke="#ef4444" stroke-width="2"/><text x="235" y="149" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="bold">🚫 NO ABRAS EL CIRCUITO → MIDE IC POR LEY DE OHM</text></g>
+    </svg>`,
+    spots: {
+      vdc:  { title: 'Modo V DC (Continua)', when: 'Punto Q (P1-P3) y salida DAC (P4).', body: 'Punta negra en COM → borna negra (0V). Punta roja en V/Ω → Colector, Emisor, Base o Pin 6.' },
+      ohm:  { title: 'Modo Ω (Óhmetro)', when: 'Medir resistencias, R2 (P1) y Ro (P3).', body: 'Apaga la fuente y desconecta al menos 1 pata del componente para no medir el paralelo.' },
+      hfe:  { title: 'Medida de β (hFE)', when: 'Antes de montar el BJT en P3.', body: 'Inserta el BC547B en los huecos NPN (E-B-C) y anota su ganancia típica (~300).' },
+      curr: { title: 'Corriente Indirecta (Ley de Ohm)', when: 'Siempre en circuitos BJT.', body: 'IC = (VCC - VC) / RC y IE = VE / RE. Mucho más rápido y seguro que el amperímetro.' }
+    }
+  }
+};
+
+function renderGear() {
+  const g = gearData[activeGear];
+  document.getElementById('gear-svg-wrap').innerHTML = g.svg;
+  document.querySelectorAll('#gear-svg-wrap .hotspot').forEach(el => el.addEventListener('click', () => { activeHotspot = el.dataset.spot; renderGearInfo(); }));
+  renderGearInfo();
+}
+function renderGearInfo() {
+  const g = gearData[activeGear], sp = g.spots[activeHotspot] || g.spots[g.defaultSpot];
+  document.getElementById('gear-info-wrap').innerHTML = `
+    <div class="space-y-2">
+      <span class="inline-block px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-500 font-bold">Control seleccionado</span>
+      <h3 class="text-sm font-black">${sp.title}</h3>
+      <div class="text-[var(--muted-foreground)]"><b>Cuándo se usa:</b> ${sp.when}</div>
+      <p class="leading-relaxed">${sp.body}</p>
+    </div>
+    <div class="pt-2 border-t border-[var(--border)] text-[var(--muted-foreground)]">👆 Pulsa cualquier botón de color en el panel frontal.</div>`;
+}
+document.querySelectorAll('.gear-btn').forEach(b => b.addEventListener('click', () => {
+  activeGear = b.dataset.gear; activeHotspot = gearData[activeGear].defaultSpot;
+  document.querySelectorAll('.gear-btn').forEach(x => x.classList.toggle('active', x === b));
+  renderGear();
+}));
+
+/* ============================================================================
+   TAB 1: PRÁCTICA 1 (ESQUEMA / PROTOBOARD REAL + RECTA DE CARGA + SCOPE)
+   ============================================================================ */
+const p1R2 = document.getElementById('p1-r2'), p1Vg = document.getElementById('p1-vg'), p1F = document.getElementById('p1-f');
+let p1StepIdx = 0, p1Vis = 'sch';
+
+const p1StepsConfig = [
+  { r2: 3.3, vg: 0.0, f: 10000, msg: '<b>Paso 1 (Ajustar Punto Q = 1.5 mA):</b> Sin generador, gira R2 hasta medir <b>VE ≈ 1.50 V</b> (y <b>VC ≈ 7.05 V</b>). Luego apaga fuente, suelta masa de R2 y mídela en Ω (≈ 3.3 kΩ).' },
+  { r2: 0.2, vg: 0.0, f: 10000, msg: '<b>Paso 2 (CORTE):</b> Baja R2 hacia 0 Ω → el transistor se apaga (IC=0 mA). La amarilla <b>VC sube a 12 V</b> y la azul <b>VE baja a 0 V</b>.' },
+  { r2: 9.5, vg: 0.0, f: 10000, msg: '<b>Paso 3 (SATURACIÓN):</b> Sube R2 hacia 10 kΩ → conducción máxima (IC≈2.74 mA). <b>VC y VE casi se tocan (VCE ≈ 0.2 V)</b>.' },
+  { r2: 3.3, vg: 1.5, f: 500,   msg: '<b>Paso 4 (DISTORSIÓN LINEAL):</b> Conecta el generador por Ci=47nF. A <b>500 Hz</b> la amplitud cae frente a 10 kHz, pero sigue siendo senoidal pura.' },
+  { r2: 1.8, vg: 2.5, f: 10000, msg: '<b>Paso 5 (DISTORSIÓN NO LINEAL):</b> Con 2.5 Vpp a 10 kHz, baja R2 → <b>recorta ARRIBA</b> (corte en 12V); sube R2 (~5.5k) → <b>recorta ABAJO</b> (saturación).' }
+];
+
+function renderP1Visual() {
+  const box = document.getElementById('p1-visual-box');
+  if (p1Vis === 'sch') {
+    box.innerHTML = `<svg viewBox="0 0 380 218" class="w-full h-auto rounded-xl bg-[#070e1d] border border-slate-700">
+      <line x1="86" y1="22" x2="265" y2="22" stroke="#ef4444" stroke-width="2.5"/><text x="175" y="15" text-anchor="middle" fill="#ef4444" font-size="12" font-weight="bold">+VCC = 12V (Borna Roja)</text>
+      <line x1="114" y1="22" x2="114" y2="44" stroke="#94a3b8" stroke-width="2"/><rect x="106" y="44" width="16" height="36" rx="2" fill="#1e293b" stroke="#cbd5e1" stroke-width="2"/><text x="98" y="66" text-anchor="end" fill="#e2e8f0" font-size="12">R1 15k</text>
+      <line x1="114" y1="80" x2="114" y2="128" stroke="#94a3b8" stroke-width="2"/><rect x="106" y="128" width="16" height="36" rx="2" fill="#1e293b" stroke="#f59e0b" stroke-width="2.2"/><line x1="98" y1="158" x2="130" y2="132" stroke="#f59e0b" stroke-width="2"/><text x="98" y="150" text-anchor="end" fill="#fbbf24" font-size="12" font-weight="bold">R2 Pot</text>
+      <line x1="114" y1="164" x2="114" y2="196" stroke="#94a3b8" stroke-width="2"/>
+      <circle cx="28" cy="108" r="13" fill="#1e293b" stroke="#facc15" stroke-width="2"/><text x="28" y="112" text-anchor="middle" fill="#facc15" font-size="13" font-weight="bold">~</text>
+      <line x1="41" y1="108" x2="66" y2="108" stroke="#facc15" stroke-width="2.2"/><line x1="66" y1="95" x2="66" y2="121" stroke="#38bdf8" stroke-width="2.8"/><line x1="75" y1="95" x2="75" y2="121" stroke="#38bdf8" stroke-width="2.8"/><text x="70" y="88" text-anchor="middle" fill="#38bdf8" font-size="12">47nF</text>
+      <line x1="75" y1="108" x2="188" y2="108" stroke="#94a3b8" stroke-width="2"/>
+      <line x1="224" y1="22" x2="224" y2="44" stroke="#94a3b8" stroke-width="2"/><rect x="216" y="44" width="16" height="36" rx="2" fill="#1e293b" stroke="#cbd5e1" stroke-width="2"/><text x="240" y="66" fill="#e2e8f0" font-size="12">RC 3.3k</text>
+      <line x1="224" y1="80" x2="224" y2="94" stroke="#94a3b8" stroke-width="2"/>
+      <circle cx="206" cy="108" r="20" fill="rgba(56,189,248,0.08)" stroke="#64748b" stroke-width="1.5"/>
+      <line x1="196" y1="95" x2="196" y2="121" stroke="#f8fafc" stroke-width="3"/><line x1="196" y1="102" x2="224" y2="90" stroke="#f8fafc" stroke-width="2"/><line x1="196" y1="114" x2="224" y2="126" stroke="#f8fafc" stroke-width="2"/><polygon points="217,120 224,126 214,127" fill="#f8fafc"/>
+      <line x1="224" y1="126" x2="224" y2="142" stroke="#94a3b8" stroke-width="2"/><rect x="216" y="142" width="16" height="34" rx="2" fill="#1e293b" stroke="#cbd5e1" stroke-width="2"/><text x="240" y="164" fill="#e2e8f0" font-size="12">RE 1k</text>
+      <line x1="224" y1="176" x2="224" y2="196" stroke="#94a3b8" stroke-width="2"/><line x1="86" y1="196" x2="265" y2="196" stroke="#64748b" stroke-width="2.5"/><text x="175" y="212" text-anchor="middle" fill="#94a3b8" font-size="12">MASA = 0V (Borna Negra)</text>
+      <line x1="224" y1="88" x2="292" y2="88" stroke="#facc15" stroke-width="2.8"/><circle cx="292" cy="88" r="5" fill="#facc15"/><text x="302" y="92" fill="#facc15" font-size="12" font-weight="bold">CH1 (vC)</text>
+      <line x1="224" y1="132" x2="292" y2="132" stroke="#38bdf8" stroke-width="2.8"/><circle cx="292" cy="132" r="5" fill="#38bdf8"/><text x="302" y="136" fill="#38bdf8" font-size="12" font-weight="bold">CH2 (vE)</text>
+    </svg>`;
+  } else {
+    box.innerHTML = `<svg viewBox="0 0 380 218" class="w-full h-auto rounded-xl bg-[#0b172e] border border-sky-500/40">
+      <rect x="14" y="38" width="352" height="168" rx="10" fill="#f1f5f9" stroke="#1d4ed8" stroke-width="3"/>
+      <circle cx="54" cy="18" r="12" fill="#111827" stroke="#94a3b8" stroke-width="2"/><text x="54" y="22" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">0V</text>
+      <circle cx="126" cy="18" r="12" fill="#ef4444" stroke="#fca5a5" stroke-width="2"/><text x="126" y="22" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">+12</text>
+      <circle cx="256" cy="18" r="12" fill="#facc15" stroke="#fef08a" stroke-width="2"/><text x="256" y="22" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="bold">CH1</text>
+      <circle cx="326" cy="18" r="12" fill="#38bdf8" stroke="#bae6fd" stroke-width="2"/><text x="326" y="22" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="bold">CH2</text>
+      <line x1="24" y1="54" x2="356" y2="54" stroke="#ef4444" stroke-width="2.5"/>
+      <line x1="24" y1="190" x2="356" y2="190" stroke="#2563eb" stroke-width="2.5"/>
+      <rect x="24" y="116" width="332" height="10" fill="#cbd5e1"/>
+      <path d="M126,30 L126,54" stroke="#ef4444" stroke-width="3" fill="none"/>
+      <path d="M54,30 L34,190" stroke="#111827" stroke-width="3" fill="none"/>
+      <rect x="218" y="86" width="40" height="24" rx="5" fill="#111827"/><text x="238" y="102" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">BJT</text>
+      <text x="222" y="125" fill="#0f172a" font-size="10" font-weight="bold">C   B   E</text>
+      <rect x="156" y="58" width="12" height="36" rx="2" fill="#d97706"/><text x="150" y="76" text-anchor="end" fill="#0f172a" font-size="11" font-weight="bold">R1 15k</text>
+      <rect x="136" y="136" width="36" height="32" rx="4" fill="#0284c7"/><circle cx="154" cy="152" r="7" fill="#fbbf24"/><text x="130" y="156" text-anchor="end" fill="#0f172a" font-size="11" font-weight="bold">R2 Pot</text>
+      <rect x="214" y="54" width="12" height="30" rx="2" fill="#d97706"/><text x="207" y="72" text-anchor="end" fill="#0f172a" font-size="11" font-weight="bold">RC</text>
+      <rect x="246" y="138" width="12" height="44" rx="2" fill="#d97706"/><text x="264" y="164" fill="#0f172a" font-size="11" font-weight="bold">RE 1k</text>
+      <rect x="52" y="92" width="26" height="16" rx="3" fill="#0284c7"/><text x="65" y="86" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="bold">Ci 47nF</text>
+      <path d="M78,100 L162,100 L238,110" stroke="#16a34a" stroke-width="2.5" fill="none"/>
+      <path d="M256,30 Q256,74 222,86" stroke="#ca8a04" stroke-width="3" fill="none"/>
+      <path d="M326,30 Q326,120 252,138" stroke="#0284c7" stroke-width="3" fill="none"/>
+    </svg>`;
+  }
+}
+
+document.querySelectorAll('.p1-vbtn').forEach(b => b.addEventListener('click', () => {
+  p1Vis = b.dataset.p1v;
+  document.querySelectorAll('.p1-vbtn').forEach(x => x.classList.toggle('active', x === b));
+  renderP1Visual();
+}));
+document.querySelectorAll('.p1-step').forEach(btn => btn.addEventListener('click', () => {
+  p1StepIdx = parseInt(btn.dataset.p1step, 10);
+  document.querySelectorAll('.p1-step').forEach(b => b.classList.toggle('active', b === btn));
+  const st = p1StepsConfig[p1StepIdx]; p1R2.value = st.r2; p1Vg.value = st.vg; p1F.value = st.f;
+  drawP1();
+}));
+
+function drawP1() {
+  renderP1Visual();
+  const R2 = parseFloat(p1R2.value), vgpp = parseFloat(p1Vg.value), f = parseFloat(p1F.value);
+  document.getElementById('p1-r2-val').textContent = R2.toFixed(1) + ' kΩ';
+  document.getElementById('p1-vg-val').textContent = vgpp.toFixed(1) + ' Vpp';
+  document.getElementById('p1-f-val').textContent = f >= 1000 ? (f/1000).toFixed(1) + ' kHz' : f + ' Hz';
+
+  const VCC = 12, R1 = 15, RC = 3.3, RE = 1, beta = 300, VBE = 0.6;
+  const VBB = R2 === 0 ? 0 : VCC * R2 / (R1 + R2), RB = (R1 * R2) / (R1 + R2), ICsat = (VCC - 0.2) / (RC + RE);
+  let IC = 0, VC = VCC, VE = 0, state = 'ACTIVA';
+  if (VBB <= VBE) { IC = 0; VC = VCC; VE = 0; state = 'CORTE'; }
+  else {
+    IC = (VBB - VBE) / (RE + RB / beta);
+    if (IC >= ICsat) { IC = ICsat; VE = IC * RE; VC = VE + 0.2; state = 'SAT'; }
+    else { VE = IC * RE; VC = VCC - IC * RC; }
+  }
+  const VCE = Math.max(0.2, VC - VE), Ri = Math.max(0.5, RB || 1);
+  const fc = 1 / (2 * Math.PI * (Ri * 1e3) * 47e-9), att = f / Math.sqrt(f*f + fc*fc);
+
+  const { ctx, w, h } = prepCanvas(document.getElementById('scope-p1'));
+  const zeroY = h * (7/8), pxPerV = (h/8) / 2;
+  drawScopeGrid(ctx, w, h, 7/8);
+  ctx.strokeStyle = 'rgba(239,68,68,0.45)'; ctx.setLineDash([4,4]);
+  const yVCC = zeroY - 12 * pxPerV;
+  ctx.beginPath(); ctx.moveTo(0,yVCC); ctx.lineTo(w,yVCC); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#f87171'; ctx.font = '12px monospace'; ctx.fillText('VCC = 12V', w - 76, yVCC - 3);
+
+  let clipTop = false, clipBot = false;
+  const ampIn = (vgpp / 2) * att, N = 260;
+  ctx.beginPath();
+  for (let i = 0; i <= N; i++) {
+    const x = (i/N)*w, s = Math.sin((i/N)*Math.PI*6);
+    let ve = VE + ampIn * s, vc = VC - ampIn * (RC/RE) * s;
+    if (state === 'CORTE') { ve = Math.max(0, ampIn*s - (VBE - VBB)); vc = VCC - (RC/RE)*ve; }
+    if (vc > VCC) { vc = VCC; ve = 0; clipTop = true; }
+    if (vc < ve + 0.2) { const m = (vc+ve)/2; vc = Math.min(VCC, Math.max(0.2, m+0.1)); ve = vc - 0.2; clipBot = true; }
+    const y = zeroY - ve * pxPerV; i === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+  }
+  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.4; ctx.stroke();
+
+  ctx.beginPath();
+  for (let i = 0; i <= N; i++) {
+    const x = (i/N)*w, s = Math.sin((i/N)*Math.PI*6);
+    let ve = VE + ampIn * s, vc = VC - ampIn * (RC/RE) * s;
+    if (state === 'CORTE') { ve = Math.max(0, ampIn*s - (VBE - VBB)); vc = VCC - (RC/RE)*ve; }
+    if (vc > VCC) vc = VCC;
+    if (vc < ve + 0.2) { const m = (vc+ve)/2; vc = Math.min(VCC, Math.max(0.2, m+0.1)); }
+    const y = zeroY - vc * pxPerV; i === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+  }
+  ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.6; ctx.stroke();
+
+  document.getElementById('p1-vc').textContent = VC.toFixed(2) + ' V';
+  document.getElementById('p1-ve').textContent = VE.toFixed(2) + ' V';
+  document.getElementById('p1-vce').textContent = VCE.toFixed(2) + ' V';
+  document.getElementById('p1-ic').textContent = IC.toFixed(2) + ' mA';
+
+  const badge = document.getElementById('p1-badge');
+  let liveMsg = p1StepsConfig[p1StepIdx].msg;
+  if (state === 'CORTE') { badge.textContent = 'CORTE (Apagado)'; badge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-red-500/20 text-red-400'; }
+  else if (state === 'SAT') { badge.textContent = 'SATURACIÓN (VCE≈0.2V)'; badge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-red-500/20 text-red-400'; }
+  else if (clipTop || clipBot) { badge.textContent = clipTop && clipBot ? 'RECORTE ARRIBA Y ABAJO' : clipTop ? 'RECORTE ARRIBA (Corte)' : 'RECORTE ABAJO (Saturación)'; badge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-amber-500/20 text-amber-400'; }
+  else { badge.textContent = 'ZONA ACTIVA (Limpia)'; badge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400'; }
+  document.getElementById('p1-explain').innerHTML = liveMsg;
+
+  const ll = prepCanvas(document.getElementById('loadline-p1'));
+  const lctx = ll.ctx, lw = ll.w, lh = ll.h;
+  lctx.fillStyle = '#050c1a'; lctx.fillRect(0,0,lw,lh);
+  const padL = 36, padB = 22, padT = 16, padR = 16, gw = lw-padL-padR, gh = lh-padT-padB;
+  lctx.strokeStyle = '#64748b'; lctx.lineWidth = 1.5;
+  lctx.beginPath(); lctx.moveTo(padL,padT); lctx.lineTo(padL,lh-padB); lctx.lineTo(lw-padR,lh-padB); lctx.stroke();
+  lctx.fillStyle = '#94a3b8'; lctx.font = '12px monospace'; lctx.fillText('IC(mA)', 2, padT+4); lctx.fillText('VCE(V)', lw-52, lh-5);
+  const xOf = v => padL + (v/13)*gw, yOf = i => (lh-padB) - (i/3.2)*gh;
+  lctx.strokeStyle = '#38bdf8'; lctx.lineWidth = 2.2;
+  lctx.beginPath(); lctx.moveTo(xOf(0), yOf(12/4.3)); lctx.lineTo(xOf(12), yOf(0)); lctx.stroke();
+  lctx.fillStyle = '#f87171'; lctx.fillText('Sat', xOf(0.5), yOf(2.92)); lctx.fillText('Corte (12V)', xOf(8.5), yOf(0.25));
+  const qx = xOf(VCE), qy = yOf(IC);
+  lctx.beginPath(); lctx.arc(qx, qy, 6, 0, Math.PI*2); lctx.fillStyle = '#facc15'; lctx.fill(); lctx.strokeStyle = '#fff'; lctx.lineWidth = 1.8; lctx.stroke();
+  lctx.fillStyle = '#fde047'; lctx.font = 'bold 12px monospace';
+  lctx.fillText(`Q(${VCE.toFixed(1)}V, ${IC.toFixed(2)}mA)`, VCE < 3 ? qx + 36 : Math.min(lw-132, qx+12), VCE < 3 ? qy + 18 : Math.max(24, qy-8));
+}
+[p1R2, p1Vg, p1F].forEach(el => el.addEventListener('input', drawP1));
+
+/* ============================================================================
+   TAB 2: PRÁCTICA 2 — 4 CONFIGURATIONS
+   ============================================================================ */
+let p2Cfg = 'cc';
+const p2Vg = document.getElementById('p2-vg');
+const p2Meta = {
+  cc:     { title: '1. Colector Común (Seguidor de Emisor)', av: 0.98, ri: 1700, phase: 'EN FASE (0°)', inv: false,
+            diff: '<div><b>Cable Amarillo (vi):</b> al terminal (-) de C1 (Base).</div><div><b>Cable Azul (CH2):</b> al <b>Emisor</b>.</div><div><b>C2:</b> desconectado.</div>',
+            exp: 'La salida sigue casi igual a la entrada (Av ≈ +1, sin invertir).' },
+  ec_no:  { title: '2. Emisor Común SIN C2', av: -2.7, ri: 1700, phase: 'CONTRAFASE (180°)', inv: true,
+            diff: '<div><b>Cambio respecto a CC:</b> solo mueve el cable <b>Azul (CH2) del Emisor al Colector</b>.</div><div><b>C2:</b> sigue desconectado.</div>',
+            exp: 'Fórmula rápida: AvNL ≈ -RC / RE = -2.7k / 1k = <b>-2.7</b> (desfase 180°).' },
+  ec_yes: { title: '3. Emisor Común CON C2', av: -95, ri: 1200, phase: 'CONTRAFASE (180°)', inv: true,
+            diff: '<div><b>Cambio:</b> conecta <b>C2 (100 µF)</b> en paralelo con RE (<b>+ al Emisor, - a Masa</b>).</div><div><b>¡Generador al mínimo (20 mVpp)!</b></div>',
+            exp: 'C2 cortocircuita RE en alterna → ganancia ~ -100, pero el <b>Punto Q NO cambia</b>.' },
+  bc:     { title: '4. Base Común (Entrada Emisor)', av: 95, ri: 24, phase: 'EN FASE (0°)', inv: false,
+            diff: '<div><b>Cambio (2 cables):</b> terminal (-) de <b>C1 a Masa</b> y <b>Amarillo (vi) al (-) de C2</b> (Emisor).</div><div><b>CH2:</b> sigue en el Colector.</div>',
+            exp: 'Ganancia enorme POSITIVA (en fase). Como Ri ≈ 24 Ω es baja frente a Rg=50 Ω, <b>vi cae a ~1/3 de vg</b>.' }
+};
+
+function drawP2() {
+  const m = p2Meta[p2Cfg], vg = parseFloat(p2Vg.value);
+  const isBC = p2Cfg === 'bc', hasC2 = p2Cfg === 'ec_yes' || p2Cfg === 'bc', outE = p2Cfg === 'cc';
+  document.getElementById('p2-title').textContent = m.title;
+  document.getElementById('p2-diff').innerHTML = m.diff;
+  document.getElementById('p2-vg-label').textContent = vg + ' mVpp';
+  document.getElementById('p2-phase').textContent = m.phase;
+  document.getElementById('p2-phase').className = m.inv ? 'text-xs font-extrabold px-3 py-1 rounded-full bg-amber-500/20 text-amber-400' : 'text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400';
+
+  document.getElementById('p2-svg-box').innerHTML = `<svg viewBox="0 0 380 215" class="w-full h-auto rounded-xl bg-[#070e1d] border border-slate-700">
+    <line x1="88" y1="20" x2="265" y2="20" stroke="#ef4444" stroke-width="2.5"/><text x="176" y="14" text-anchor="middle" fill="#ef4444" font-size="12" font-weight="bold">+VCC = 8V</text>
+    <line x1="112" y1="20" x2="112" y2="38" stroke="#94a3b8" stroke-width="2"/><rect x="104" y="38" width="16" height="36" fill="#1e293b" stroke="#cbd5e1" stroke-width="2"/><text x="97" y="60" text-anchor="end" fill="#e2e8f0" font-size="12">R1 8.2k</text>
+    <line x1="112" y1="74" x2="112" y2="122" stroke="#94a3b8" stroke-width="2"/><rect x="104" y="122" width="16" height="36" fill="#1e293b" stroke="#cbd5e1" stroke-width="2"/><text x="97" y="144" text-anchor="end" fill="#e2e8f0" font-size="12">R2 2.2k</text>
+    <line x1="112" y1="158" x2="112" y2="192" stroke="#94a3b8" stroke-width="2"/>
+    <line x1="64" y1="98" x2="192" y2="98" stroke="#94a3b8" stroke-width="2"/><rect x="74" y="86" width="12" height="24" fill="#070e1d" stroke="#38bdf8" stroke-width="2.2"/><text x="80" y="79" text-anchor="middle" fill="#38bdf8" font-size="12">C1</text>
+    <text x="92" y="92" fill="#ef4444" font-size="12" font-weight="bold">+</text><text x="68" y="92" text-anchor="end" fill="#94a3b8" font-size="12" font-weight="bold">-</text>
+    ${isBC ? `<line x1="64" y1="98" x2="64" y2="192" stroke="#94a3b8" stroke-width="2.2"/><text x="58" y="176" text-anchor="end" fill="#94a3b8" font-size="12">C1→0V</text>`
+           : `<circle cx="30" cy="98" r="13" fill="#1e293b" stroke="#facc15" stroke-width="2.2"/><text x="30" y="102" text-anchor="middle" fill="#facc15" font-size="12" font-weight="bold">vi</text><line x1="43" y1="98" x2="74" y2="98" stroke="#facc15" stroke-width="2.8"/>`}
+    <line x1="216" y1="20" x2="216" y2="38" stroke="#94a3b8" stroke-width="2"/><rect x="208" y="38" width="16" height="36" fill="#1e293b" stroke="#cbd5e1" stroke-width="2"/><text x="232" y="60" fill="#e2e8f0" font-size="12">RC 2.7k</text>
+    <line x1="216" y1="74" x2="216" y2="85" stroke="#94a3b8" stroke-width="2"/>
+    <circle cx="200" cy="98" r="18" fill="rgba(56,189,248,0.08)" stroke="#64748b" stroke-width="1.5"/>
+    <line x1="192" y1="86" x2="192" y2="110" stroke="#f8fafc" stroke-width="3"/><line x1="192" y1="92" x2="216" y2="82" stroke="#f8fafc" stroke-width="2"/><line x1="192" y1="104" x2="216" y2="114" stroke="#f8fafc" stroke-width="2"/>
+    <line x1="216" y1="114" x2="216" y2="134" stroke="#94a3b8" stroke-width="2"/><rect x="208" y="134" width="16" height="34" fill="#1e293b" stroke="#cbd5e1" stroke-width="2"/><text x="200" y="156" text-anchor="end" fill="#e2e8f0" font-size="12">RE 1k</text>
+    <line x1="216" y1="168" x2="216" y2="192" stroke="#94a3b8" stroke-width="2"/>
+    ${hasC2 ? `<line x1="216" y1="124" x2="274" y2="124" stroke="#94a3b8" stroke-width="2"/><rect x="268" y="138" width="12" height="20" fill="#070e1d" stroke="#38bdf8" stroke-width="2.2"/><text x="262" y="152" text-anchor="end" fill="#38bdf8" font-size="12">C2</text><text x="285" y="138" fill="#ef4444" font-size="12" font-weight="bold">+</text><line x1="274" y1="124" x2="274" y2="138" stroke="#94a3b8" stroke-width="2"/>
+      ${isBC ? `<line x1="274" y1="158" x2="314" y2="158" stroke="#facc15" stroke-width="2.8"/><circle cx="328" cy="158" r="13" fill="#1e293b" stroke="#facc15" stroke-width="2.2"/><text x="328" y="162" text-anchor="middle" fill="#facc15" font-size="12" font-weight="bold">vi</text>` : `<line x1="274" y1="158" x2="274" y2="192" stroke="#94a3b8" stroke-width="2.2"/>`}` : ''}
+    ${outE ? `<line x1="216" y1="122" x2="312" y2="122" stroke="#38bdf8" stroke-width="2.8"/><circle cx="312" cy="122" r="5" fill="#38bdf8"/><text x="322" y="126" fill="#38bdf8" font-size="12" font-weight="bold">CH2</text>`
+           : `<line x1="216" y1="78" x2="312" y2="78" stroke="#38bdf8" stroke-width="2.8"/><circle cx="312" cy="78" r="5" fill="#38bdf8"/><text x="322" y="82" fill="#38bdf8" font-size="12" font-weight="bold">CH2</text>`}
+    <line x1="56" y1="192" x2="290" y2="192" stroke="#64748b" stroke-width="2.5"/>
+  </svg>`;
+
+  const vi = vg * (m.ri / (m.ri + 50)), voRaw = vi * Math.abs(m.av), maxSwing = 5200, clipped = voRaw > maxSwing, vo = Math.min(voRaw, maxSwing);
+  document.getElementById('p2-vg-out').textContent = vg + ' mV';
+  document.getElementById('p2-vi-out').textContent = vi.toFixed(0) + ' mV';
+  document.getElementById('p2-vo-out').textContent = vo >= 1000 ? (vo/1000).toFixed(2)+' V' : vo.toFixed(0)+' mV';
+  document.getElementById('p2-avnl-out').textContent = (m.inv?'-':'+') + (vo/Math.max(1,vi)).toFixed(1);
+  document.getElementById('p2-avg-out').textContent  = (m.inv?'-':'+') + (vo/Math.max(1,vg)).toFixed(1);
+  document.getElementById('p2-explain').innerHTML = clipped ? `⚠️ <b>¡SALIDA SATURADA!</b> Baja el generador al mínimo (20–30 mVpp).` : `💡 <b>Resumen:</b> ${m.exp}`;
+
+  const { ctx, w, h } = prepCanvas(document.getElementById('scope-p2'));
+  drawScopeGrid(ctx, w, h, 0.5); const y0 = h*0.5;
+  plotSine(ctx, w, y0, h*0.16, 3, '#facc15', 1, 2.2);
+  const outAmpPx = Math.min(h*0.42, (h*0.16) * (Math.abs(m.av) > 10 ? 2.4 : Math.max(0.95, Math.abs(m.av)*0.78)));
+  const sign = m.inv ? -1 : 1;
+  ctx.beginPath();
+  for (let i = 0; i <= 240; i++) {
+    const x = (i/240)*w; let s = sign * Math.sin((i/240)*Math.PI*6);
+    if (clipped) s = Math.max(-0.62, Math.min(0.62, s * (voRaw/maxSwing))) / 0.62;
+    const y = y0 - s * outAmpPx; i === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+  }
+  ctx.strokeStyle = clipped ? '#f43f5e' : '#38bdf8'; ctx.lineWidth = 2.6; ctx.stroke();
+}
+document.querySelectorAll('.p2-cfg').forEach(btn => btn.addEventListener('click', () => {
+  p2Cfg = btn.dataset.p2cfg;
+  document.querySelectorAll('.p2-cfg').forEach(b => b.classList.toggle('active', b === btn));
+  p2Vg.value = (p2Cfg === 'ec_yes' || p2Cfg === 'bc') ? 30 : 500;
+  drawP2();
+}));
+p2Vg.addEventListener('input', drawP2);
+
+/* ============================================================================
+   TAB 3: PRÁCTICA 3 — GAIN, Ro, Ri
+   ============================================================================ */
+let p3Mode = 'gain', p3Freq = 10000, p3RoPot = 10.0, p3RoConn = false, p3Raux = 10.0;
+function renderP3Controls() {
+  const c = document.getElementById('p3-controls');
+  if (p3Mode === 'gain') {
+    c.innerHTML = `<label class="block space-y-1"><div class="flex justify-between"><span>Frecuencia (vi = 200 mVpp)</span><b id="p3-f-lbl" class="font-mono text-sky-500">10.0 kHz</b></div><input id="p3-f-sl" type="range" min="100" max="20000" step="100" value="${p3Freq}" class="w-full"/></label>
+      <div class="flex flex-wrap gap-1.5"><button data-f="100" class="p3-fbtn seg-btn px-2.5 py-1 rounded-lg font-bold">100 Hz</button><button data-f="500" class="p3-fbtn seg-btn px-2.5 py-1 rounded-lg font-bold">500 Hz</button><button data-f="10000" class="p3-fbtn seg-btn px-2.5 py-1 rounded-lg font-bold">10 kHz (FM)</button><button data-f="20000" class="p3-fbtn seg-btn px-2.5 py-1 rounded-lg font-bold">20 kHz</button></div>`;
+    document.getElementById('p3-f-sl').addEventListener('input', e => { p3Freq = parseFloat(e.target.value); drawP3(); });
+    c.querySelectorAll('.p3-fbtn').forEach(b => b.onclick = () => { p3Freq = parseFloat(b.dataset.f); renderP3Controls(); drawP3(); });
+  } else if (p3Mode === 'ro') {
+    c.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><button id="p3-ro-btn" class="px-3 py-1.5 rounded-lg font-bold border transition ${p3RoConn ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-[var(--card)] border-sky-500 text-sky-500'}">${p3RoConn ? '✅ Paso 2: Cursor conectado a 0V' : '🔌 Paso 2: Conectar cursor del Pot. a 0V'}</button><span class="font-mono text-[var(--muted-foreground)]">Meta: bajar de 4.00V a <b>2.00V</b></span></div>
+      <label class="block space-y-1"><div class="flex justify-between"><span>Paso 3: Gira el tornillo del Potenciómetro RL</span><b id="p3-ro-lbl" class="font-mono text-sky-500">${p3RoPot.toFixed(1)} kΩ</b></div><input id="p3-ro-sl" type="range" min="1.0" max="15.0" step="0.2" value="${p3RoPot}" ${p3RoConn ? '' : 'disabled'} class="w-full"/></label>`;
+    document.getElementById('p3-ro-btn').onclick = () => { p3RoConn = !p3RoConn; renderP3Controls(); drawP3(); };
+    document.getElementById('p3-ro-sl').addEventListener('input', e => { p3RoPot = parseFloat(e.target.value); drawP3(); });
+  } else {
+    c.innerHTML = `<label class="block space-y-1"><div class="flex justify-between"><span>Resistencia auxiliar Raux en serie</span><b id="p3-ri-lbl" class="font-mono text-sky-500">${p3Raux.toFixed(1)} kΩ</b></div><input id="p3-ri-sl" type="range" min="2.2" max="22" step="0.2" value="${p3Raux}" class="w-full"/></label><div id="p3-ri-formula" class="p-2.5 rounded-lg bg-sky-500/10 border border-sky-500/30 font-mono"></div>`;
+    document.getElementById('p3-ri-sl').addEventListener('input', e => { p3Raux = parseFloat(e.target.value); drawP3(); });
+  }
+}
+
+function drawP3() {
+  const svgBox = document.getElementById('p3-svg-box'), steps = document.getElementById('p3-steps'), title = document.getElementById('p3-title'), status = document.getElementById('p3-status'), readouts = document.getElementById('p3-readouts');
+  const { ctx, w, h } = prepCanvas(document.getElementById('scope-p3'));
+  drawScopeGrid(ctx, w, h, 0.5); const y0 = h*0.5;
+  if (p3Mode === 'gain') {
+    title.textContent = '1. Amplificador Diseñado (Av ≈ -20)';
+    steps.innerHTML = `<div><b>Valores:</b> RC=6.8k, RE=330Ω, R1=150k, R2=10k, C1=10nF.</div><div><b>1)</b> Mide primero el Punto Q sin generador (VCE ≈ 7.5V, IC ≈ 1.05mA).</div><div><b>2)</b> A 10 kHz Av ≈ -20 constante. A 100 Hz cae por C1.</div>`;
+    svgBox.innerHTML = `<svg viewBox="0 0 380 155" class="w-full h-auto rounded-xl bg-[#070e1d] border border-slate-700"><circle cx="32" cy="78" r="14" fill="#1e293b" stroke="#facc15" stroke-width="2.2"/><text x="32" y="82" text-anchor="middle" fill="#facc15" font-size="12" font-weight="bold">vg</text><line x1="46" y1="78" x2="108" y2="78" stroke="#facc15" stroke-width="2.6"/><circle cx="78" cy="78" r="5" fill="#facc15"/><text x="78" y="60" text-anchor="middle" fill="#facc15" font-size="12" font-weight="bold">CH1 (vi)</text><line x1="108" y1="64" x2="108" y2="92" stroke="#38bdf8" stroke-width="2.8"/><line x1="117" y1="64" x2="117" y2="92" stroke="#38bdf8" stroke-width="2.8"/><text x="112" y="54" text-anchor="middle" fill="#38bdf8" font-size="12">C1 10nF</text><line x1="117" y1="78" x2="145" y2="78" stroke="#94a3b8" stroke-width="2"/><rect x="145" y="42" width="128" height="72" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="2"/><text x="209" y="72" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="bold">BJT Emisor Común</text><text x="209" y="92" text-anchor="middle" fill="#94a3b8" font-size="12">RC=6.8k · RE=330Ω</text><line x1="273" y1="78" x2="336" y2="78" stroke="#38bdf8" stroke-width="2.6"/><circle cx="336" cy="78" r="5" fill="#38bdf8"/><text x="336" y="60" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="bold">CH2 (vo)</text></svg>`;
+    const fc = 1 / (2*Math.PI*9400*10e-9), att = p3Freq / Math.sqrt(p3Freq*p3Freq + fc*fc), av = 20*att, vo = 0.2*av;
+    if (document.getElementById('p3-f-lbl')) document.getElementById('p3-f-lbl').textContent = p3Freq >= 1000 ? (p3Freq/1000).toFixed(1)+' kHz' : p3Freq+' Hz';
+    status.textContent = `Av = -${av.toFixed(1)}`; status.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-sky-500/20 text-sky-400';
+    readouts.innerHTML = `<div class="bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-yellow-500/40"><span class="text-yellow-400">vi:</span> 200 mVpp</div><div class="bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-sky-500/40"><span class="text-sky-400">vo:</span> ${vo.toFixed(2)} Vpp</div><div class="bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-slate-700">Av: -${av.toFixed(1)}</div>`;
+    plotSine(ctx, w, y0, h*0.14, 3, '#facc15', 1); plotSine(ctx, w, y0, h*0.40*att, 3, '#38bdf8', -1);
+  } else if (p3Mode === 'ro') {
+    title.textContent = '2. Medir Impedancia de Salida (Ro)';
+    steps.innerHTML = `<div><b>1)</b> Sin potenciómetro, mide <b>vo en vacío</b> (ej. 4.00 Vpp).</div><div><b>2)</b> Conecta C2=10µF (+ al colector) → extremo pot. 10kΩ, y <b>cursor central a masa</b>.</div><div><b>3)</b> Gira hasta que vo baje a la <b>MITAD (2.00 Vpp)</b> → saca pot. y mide Ω = <b>Ro</b>.</div>`;
+    svgBox.innerHTML = `<svg viewBox="0 0 380 155" class="w-full h-auto rounded-xl bg-[#070e1d] border border-slate-700"><rect x="18" y="42" width="118" height="72" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="2"/><text x="77" y="72" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="bold">Salida BJT</text><text x="77" y="92" text-anchor="middle" fill="#94a3b8" font-size="12">Ro ≈ RC = 6.8k</text><line x1="136" y1="78" x2="174" y2="78" stroke="#94a3b8" stroke-width="2"/><rect x="174" y="64" width="12" height="28" fill="#070e1d" stroke="#38bdf8" stroke-width="2.2"/><text x="180" y="54" text-anchor="middle" fill="#38bdf8" font-size="12">C2 10µF</text><text x="164" y="72" fill="#ef4444" font-size="12" font-weight="bold">+</text><line x1="186" y1="78" x2="264" y2="78" stroke="#38bdf8" stroke-width="2.6"/><circle cx="224" cy="78" r="5" fill="#38bdf8"/><text x="224" y="62" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="bold">CH2</text><rect x="256" y="78" width="16" height="38" fill="#1e293b" stroke="#f59e0b" stroke-width="2.2"/><text x="282" y="102" fill="#fbbf24" font-size="12" font-weight="bold">Pot 10k</text><line x1="264" y1="116" x2="264" y2="138" stroke="${p3RoConn?'#10b981':'#ef4444'}" stroke-width="2.6" ${p3RoConn?'':'stroke-dasharray="4,3"'}/><text x="264" y="150" text-anchor="middle" fill="${p3RoConn?'#10b981':'#ef4444'}" font-size="12" font-weight="bold">${p3RoConn?'CURSOR A 0V':'ABIERTO (VACÍO)'}</text></svg>`;
+    const ratio = p3RoConn ? p3RoPot/(p3RoPot+6.8) : 1.0, vo = 4.0*ratio, hit = p3RoConn && Math.abs(ratio-0.5)<0.025;
+    if (document.getElementById('p3-ro-lbl')) document.getElementById('p3-ro-lbl').textContent = p3RoPot.toFixed(1)+' kΩ';
+    status.textContent = hit ? '🎯 ¡EXACTO 50%! Ro = 6.8 kΩ' : `vL = ${(ratio*100).toFixed(0)}% de vo vacío`;
+    status.className = hit ? 'text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400' : 'text-xs font-extrabold px-3 py-1 rounded-full bg-amber-500/20 text-amber-400';
+    readouts.innerHTML = `<div class="bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-slate-700">Vacío voNL: 4.00 V</div><div class="bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-sky-500/40"><span class="text-sky-400">Con carga vL:</span> ${vo.toFixed(2)} V</div><div class="bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-emerald-500/40">Multímetro Ω: ${p3RoPot.toFixed(1)} kΩ</div>`;
+    ctx.setLineDash([4,4]); plotSine(ctx, w, y0, h*0.40, 3, 'rgba(56,189,248,0.35)', 1, 1.8); ctx.setLineDash([]);
+    plotSine(ctx, w, y0, h*0.40*ratio, 3, hit?'#10b981':'#38bdf8', 1, 2.8);
+  } else {
+    title.textContent = '3. Medir Impedancia de Entrada (Ri)';
+    steps.innerHTML = `<div><b>1)</b> Pon <b>Raux ≈ 10 kΩ</b> (medida antes en Ω) en serie tras la borna amarilla.</div><div><b>2)</b> <b>CH1</b> antes de Raux (v1). Mueve <b>CH2 (azul)</b> al nodo entre Raux y C1 (v2).</div><div><b>3)</b> Misma escala V/div en CH1 y CH2 → pulsa botón rojo <b>M (Math) → CH1 - CH2</b>.</div>`;
+    svgBox.innerHTML = `<svg viewBox="0 0 380 155" class="w-full h-auto rounded-xl bg-[#070e1d] border border-slate-700"><circle cx="28" cy="78" r="13" fill="#1e293b" stroke="#facc15" stroke-width="2"/><text x="28" y="82" text-anchor="middle" fill="#facc15" font-size="12">vg</text><line x1="41" y1="78" x2="108" y2="78" stroke="#facc15" stroke-width="2.6"/><circle cx="76" cy="78" r="5" fill="#facc15"/><text x="76" y="58" text-anchor="middle" fill="#facc15" font-size="12" font-weight="bold">CH1 (v1)</text><rect x="108" y="68" width="54" height="20" rx="3" fill="#1e293b" stroke="#f59e0b" stroke-width="2.2"/><text x="135" y="58" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="bold">Raux</text><line x1="162" y1="78" x2="232" y2="78" stroke="#38bdf8" stroke-width="2.6"/><circle cx="198" cy="78" r="5" fill="#38bdf8"/><text x="198" y="58" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="bold">CH2 (v2)</text><rect x="232" y="42" width="130" height="72" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="2"/><text x="297" y="72" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="bold">Entrada BJT</text><text x="297" y="92" text-anchor="middle" fill="#f87171" font-size="12" font-weight="bold">M roja = CH1-CH2</text></svg>`;
+    const v1 = 2.0, v2 = v1*(9.4/(9.4+p3Raux)), vM = v1 - v2, RiCalc = p3Raux*(v2/vM);
+    if (document.getElementById('p3-ri-lbl')) document.getElementById('p3-ri-lbl').textContent = p3Raux.toFixed(1)+' kΩ';
+    if (document.getElementById('p3-ri-formula')) document.getElementById('p3-ri-formula').textContent = `Ri = Raux · v2 / (v1 - v2) = ${p3Raux.toFixed(1)}k · ${v2.toFixed(2)} / ${vM.toFixed(2)} = ${RiCalc.toFixed(2)} kΩ`;
+    status.textContent = `Ri medida = ${RiCalc.toFixed(1)} kΩ`; status.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400';
+    readouts.innerHTML = `<div class="bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-yellow-500/40"><span class="text-yellow-400">CH1 v1:</span> ${v1.toFixed(2)} V</div><div class="bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-sky-500/40"><span class="text-sky-400">CH2 v2:</span> ${v2.toFixed(2)} V</div><div class="bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-red-500/40"><span class="text-red-400">Math:</span> ${vM.toFixed(2)} V</div>`;
+    plotSine(ctx, w, y0, h*0.40, 3, '#facc15', 1); plotSine(ctx, w, y0, h*0.40*(v2/v1), 3, '#38bdf8', 1); plotSine(ctx, w, y0, h*0.40*(vM/v1), 3, '#ef4444', 1);
+  }
+}
+document.querySelectorAll('.p3-mode').forEach(btn => btn.addEventListener('click', () => {
+  p3Mode = btn.dataset.p3mode;
+  document.querySelectorAll('.p3-mode').forEach(b => b.classList.toggle('active', b === btn));
+  renderP3Controls(); drawP3();
+}));
+
+/* ============================================================================
+   TAB 4: PRÁCTICA 4 — AO TL081 (ESQUEMA / PROTOBOARD) + OFFSET + DAC 3 BITS
+   ============================================================================ */
+let p4Mode = 'noinv', p4Vis = 'sch';
+const p4R = document.getElementById('p4-r'), p4Vi = document.getElementById('p4-vi'), p4Off = document.getElementById('p4-off');
+
+document.querySelectorAll('.p4-vbtn').forEach(b => b.addEventListener('click', () => {
+  p4Vis = b.dataset.p4v;
+  document.querySelectorAll('.p4-vbtn').forEach(x => x.classList.toggle('active', x === b));
+  drawP4();
+}));
+
+function drawP4() {
+  const isDac = p4Mode === 'dac';
+  document.getElementById('p4-analog-view').classList.toggle('hidden', isDac);
+  document.getElementById('p4-dac-view').classList.toggle('hidden', !isDac);
+  if (isDac) { renderDac(); return; }
+
+  const R = parseFloat(p4R.value), vipp = parseFloat(p4Vi.value), off = parseFloat(p4Off.value);
+  document.getElementById('p4-r-val').textContent = R.toFixed(1) + ' kΩ';
+  document.getElementById('p4-vi-val').textContent = vipp.toFixed(1) + ' Vpp';
+  document.getElementById('p4-off-val').textContent = (off >= 0 ? '+' : '') + off.toFixed(1) + ' V';
+
+  const isInv = p4Mode === 'inv', Av = isInv ? -(R / 1.1) : (1 + R / 1.1);
+  document.getElementById('p4-title').textContent = isInv ? '2. TL081 Inversor + Offset' : '1. TL081 No Inversor';
+  document.getElementById('p4-steps').innerHTML = isInv
+    ? `<div><b>Cambio respecto al No Inversor (solo 2 cables):</b></div><div>1) Pin 3 (<b>IN+</b>) pasa a <b>Masa (0V)</b>.</div><div>2) Extremo libre de R3=1.1k pasa a <b>Entrada vi</b>.</div><div><b>Fórmula:</b> Av = -R / R3 ≈ <b>-3.0</b> (180°).</div>`
+    : `<div><b>Alimentación:</b> Fuente en <b>SER ±15V</b> → Pin 7 (+15V Rojo), Pin 4 (-15V Verde).</div><div><b>Señal:</b> vi (1 kHz) a <b>Pin 3 (+)</b>. R3=1.1k de Pin 2 a Masa. Pot. R de Pin 2 a Pin 6.</div><div><b>Fórmula:</b> Av = 1 + R/R3 → R=3.3k da <b>Av = +4.0</b>.</div>`;
+
+  if (p4Vis === 'sch') {
+    document.getElementById('p4-svg-box').innerHTML = `<svg viewBox="0 0 380 165" class="w-full h-auto rounded-xl bg-[#070e1d] border border-slate-700">
+      <polygon points="164,50 164,132 240,91" fill="#1e293b" stroke="#ef4444" stroke-width="2.2"/>
+      <text x="174" y="77" fill="#f8fafc" font-size="14" font-weight="bold">-</text><text x="174" y="114" fill="#f8fafc" font-size="14" font-weight="bold">+</text>
+      <text x="200" y="95" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="bold">TL081</text>
+      <text x="155" y="68" text-anchor="end" fill="#94a3b8" font-size="12">2</text><text x="155" y="120" text-anchor="end" fill="#94a3b8" font-size="12">3</text>
+      <line x1="198" y1="68" x2="198" y2="36" stroke="#ef4444" stroke-width="2.2"/><text x="205" y="42" fill="#ef4444" font-size="12" font-weight="bold">7:+15V</text>
+      <line x1="198" y1="114" x2="198" y2="146" stroke="#10b981" stroke-width="2.2"/><text x="205" y="150" fill="#10b981" font-size="12" font-weight="bold">4:-15V</text>
+      <line x1="136" y1="73" x2="136" y2="20" stroke="#94a3b8" stroke-width="2"/><line x1="136" y1="20" x2="162" y2="20" stroke="#94a3b8" stroke-width="2"/>
+      <rect x="162" y="11" width="52" height="18" rx="3" fill="#1e293b" stroke="#f59e0b" stroke-width="2.2"/><text x="188" y="24" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="bold">Pot R</text>
+      <line x1="214" y1="20" x2="266" y2="20" stroke="#94a3b8" stroke-width="2"/><line x1="266" y1="20" x2="266" y2="91" stroke="#94a3b8" stroke-width="2"/>
+      <line x1="240" y1="91" x2="326" y2="91" stroke="#38bdf8" stroke-width="2.8"/><circle cx="326" cy="91" r="5" fill="#38bdf8"/><text x="326" y="76" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="bold">Pin 6 (Vo)</text>
+      <line x1="120" y1="73" x2="164" y2="73" stroke="#94a3b8" stroke-width="2"/><rect x="70" y="64" width="50" height="18" rx="3" fill="#1e293b" stroke="#cbd5e1" stroke-width="2"/><text x="95" y="57" text-anchor="middle" fill="#e2e8f0" font-size="12">R3 1.1k</text>
+      ${isInv ? `<line x1="36" y1="73" x2="70" y2="73" stroke="#facc15" stroke-width="2.8"/><circle cx="28" cy="73" r="7" fill="#facc15"/><text x="28" y="56" text-anchor="middle" fill="#facc15" font-size="12" font-weight="bold">vi</text><line x1="124" y1="109" x2="164" y2="109" stroke="#94a3b8" stroke-width="2"/><line x1="124" y1="109" x2="124" y2="138" stroke="#94a3b8" stroke-width="2.2"/><text x="124" y="153" text-anchor="middle" fill="#94a3b8" font-size="12">0V</text>`
+              : `<line x1="40" y1="73" x2="70" y2="73" stroke="#94a3b8" stroke-width="2"/><line x1="40" y1="73" x2="40" y2="102" stroke="#94a3b8" stroke-width="2.2"/><text x="40" y="116" text-anchor="middle" fill="#94a3b8" font-size="12">0V</text><line x1="80" y1="109" x2="164" y2="109" stroke="#facc15" stroke-width="2.8"/><circle cx="80" cy="109" r="7" fill="#facc15"/><text x="80" y="132" text-anchor="middle" fill="#facc15" font-size="12" font-weight="bold">vi (Pin 3)</text>`}
+    </svg>`;
+  } else {
+    document.getElementById('p4-svg-box').innerHTML = `<svg viewBox="0 0 380 172" class="w-full h-auto rounded-xl bg-[#0b172e] border border-sky-500/40">
+      <rect x="14" y="34" width="352" height="128" rx="10" fill="#f1f5f9" stroke="#1d4ed8" stroke-width="3"/>
+      <circle cx="52" cy="17" r="11" fill="#111827" stroke="#94a3b8" stroke-width="2"/><text x="52" y="21" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">0V</text>
+      <circle cx="118" cy="17" r="11" fill="#ef4444"/><text x="118" y="21" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">+15</text>
+      <circle cx="186" cy="17" r="11" fill="#10b981"/><text x="186" y="21" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">-15</text>
+      <circle cx="256" cy="17" r="11" fill="#facc15"/><text x="256" y="21" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="bold">vi</text>
+      <circle cx="324" cy="17" r="11" fill="#38bdf8"/><text x="324" y="21" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="bold">Vo</text>
+      <rect x="24" y="94" width="332" height="10" fill="#cbd5e1"/>
+      <rect x="152" y="74" width="76" height="50" rx="5" fill="#111827"/>
+      <text x="190" y="102" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">TL081</text>
+      <text x="160" y="69" fill="#0f172a" font-size="10" font-weight="bold">8   7   6   5</text>
+      <text x="160" y="136" fill="#0f172a" font-size="10" font-weight="bold">1   2   3   4</text>
+      <!-- Power wires: Pin 7 Red, Pin 4 Green -->
+      <path d="M118,28 L118,48 L178,48 L178,74" stroke="#ef4444" stroke-width="3" fill="none"/>
+      <path d="M186,28 Q244,44 244,146 L216,146 L216,124" stroke="#10b981" stroke-width="3" fill="none"/>
+      <!-- Output Pin 6 Blue (routed high so Pin 5 stays clear) -->
+      <path d="M324,28 L324,44 L198,44 L198,74" stroke="#0284c7" stroke-width="3" fill="none"/>
+      <!-- Feedback Pot R connected to BOTH Pin 2 and Pin 6 -->
+      <rect x="58" y="56" width="32" height="28" rx="4" fill="#0284c7"/><circle cx="74" cy="70" r="7" fill="#fbbf24"/><text x="74" y="50" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="bold">Pot R</text>
+      <path d="M90,76 L136,76 L136,144 L176,144 L176,124" stroke="#f59e0b" stroke-width="2.5" fill="none"/>
+      <path d="M90,60 L198,60 L198,74" stroke="#f59e0b" stroke-width="2.5" fill="none"/>
+      <!-- R3 -->
+      <rect x="54" y="118" width="44" height="12" rx="2" fill="#d97706"/><text x="76" y="146" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="bold">R3 1.1k</text>
+      ${isInv ? `<path d="M256,28 Q266,154 40,154 L40,124 L54,124" stroke="#ca8a04" stroke-width="2.8" fill="none"/><path d="M52,28 L30,152 L196,152 L196,124" stroke="#111827" stroke-width="2.8" fill="none"/>`
+              : `<path d="M256,28 Q272,152 196,152 L196,124" stroke="#ca8a04" stroke-width="2.8" fill="none"/><path d="M52,28 L34,124 L54,124" stroke="#111827" stroke-width="2.8" fill="none"/>`}
+    </svg>`;
+  }
+
+  const { ctx, w, h } = prepCanvas(document.getElementById('scope-p4'));
+  drawScopeGrid(ctx, w, h, 0.5); const y0 = h*0.5, pxPerV = (h/8)/4, VSAT = 13.0;
+  ctx.strokeStyle = 'rgba(239,68,68,0.55)'; ctx.setLineDash([5,4]);
+  [VSAT,-VSAT].forEach(v => { const y = y0 - v*pxPerV; ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }); ctx.setLineDash([]);
+  ctx.fillStyle = '#f87171'; ctx.font = '12px monospace'; ctx.fillText('+13V (+VSAT)', w-94, y0-VSAT*pxPerV-3); ctx.fillText('-13V (-VSAT)', w-94, y0+VSAT*pxPerV+12);
+
+  let vMax = -99, vMin = 99, sumV = 0, clipHi = false, clipLo = false; const N = 240;
+  ctx.beginPath();
+  for (let i = 0; i <= N; i++) { const x=(i/N)*w, vi = off + (vipp/2)*Math.sin((i/N)*Math.PI*6), y = y0 - vi*pxPerV; i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); }
+  ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.1; ctx.stroke();
+
+  ctx.beginPath();
+  for (let i = 0; i <= N; i++) {
+    const x=(i/N)*w, vi = off + (vipp/2)*Math.sin((i/N)*Math.PI*6);
+    let vo = Av * vi;
+    if (vo > VSAT) { vo = VSAT; clipHi = true; } if (vo < -VSAT) { vo = -VSAT; clipLo = true; }
+    if (vo > vMax) vMax = vo; if (vo < vMin) vMin = vo; sumV += vo;
+    const y = y0 - vo*pxPerV; i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.8; ctx.stroke();
+
+  document.getElementById('p4-av-out').textContent = (Av>0?'+':'') + Av.toFixed(1);
+  document.getElementById('p4-max-out').textContent = (vMax>=0?'+':'') + vMax.toFixed(1)+' V';
+  document.getElementById('p4-min-out').textContent = (vMin>=0?'+':'') + vMin.toFixed(1)+' V';
+  document.getElementById('p4-dc-out').textContent = (sumV/(N+1)).toFixed(1)+' V';
+
+  const badge = document.getElementById('p4-badge');
+  if (clipHi && clipLo) { badge.textContent = 'SATURA ARRIBA Y ABAJO (±13V)'; badge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-red-500/20 text-red-400'; }
+  else if (clipHi) { badge.textContent = 'RECORTE ARRIBA (+13V)'; badge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-amber-500/20 text-amber-400'; }
+  else if (clipLo) { badge.textContent = 'RECORTE ABAJO (-13V)'; badge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-amber-500/20 text-amber-400'; }
+  else { badge.textContent = 'LINEAL (Sin recorte)'; badge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400'; }
+
+  document.getElementById('p4-explain').innerHTML = off !== 0
+    ? `💡 <b>Efecto Offset (${off>0?'+':''}${off.toFixed(1)} V):</b> El AO también amplifica la continua → nivel DC teórico = <b>${Av.toFixed(1)} × ${off.toFixed(1)}V = ${(Av*off).toFixed(1)} V</b>.`
+    : `💡 <b>Sin offset:</b> oscila simétrica en 0V. Sube Vi hasta recortar en ±13V para medir Vo_máx y Vo_mín.`;
+}
+document.querySelectorAll('.p4-mode').forEach(btn => btn.addEventListener('click', () => {
+  p4Mode = btn.dataset.p4mode;
+  document.querySelectorAll('.p4-mode').forEach(b => b.classList.toggle('active', b === btn));
+  if (p4Mode === 'inv') { p4Vi.value = 6.0; p4Off.value = 3.0; p4R.value = 3.3; }
+  if (p4Mode === 'noinv') { p4Vi.value = 4.0; p4Off.value = 0; p4R.value = 3.3; }
+  drawP4();
+}));
+[p4R, p4Vi, p4Off].forEach(el => el.addEventListener('input', drawP4));
+
+// DAC 3-bit
+const dacBits = [0, 0, 0];
+['dac-b2','dac-b1','dac-b0'].forEach((id, idx) => document.getElementById(id).addEventListener('click', () => { dacBits[idx] = dacBits[idx] ? 0 : 1; renderDac(); }));
+function renderDac() {
+  const val = dacBits[0]*4 + dacBits[1]*2 + dacBits[2];
+  ['dac-b2','dac-b1','dac-b0'].forEach((id, idx) => {
+    const el = document.getElementById(id), on = dacBits[idx] === 1;
+    el.className = `p-3 rounded-xl border-2 text-center space-y-1 cursor-pointer transition ${on ? 'border-yellow-400 bg-yellow-500/15' : 'border-[var(--border)] bg-[var(--background)]'}`;
+    el.querySelector('.text-base').textContent = on ? '1 → +5 V' : '0 → 0 V';
+  });
+  document.getElementById('dac-bin').textContent = `${dacBits[0]} ${dacBits[1]} ${dacBits[2]}`;
+  document.getElementById('dac-dec').textContent = `Número Decimal: ${val}`;
+  document.getElementById('dac-vo').textContent = val === 0 ? '0.00 V' : `-${val}.00 V`;
+  const c2 = dacBits[0]?'#facc15':'#475569', c1 = dacBits[1]?'#facc15':'#475569', c0 = dacBits[2]?'#facc15':'#475569';
+  document.getElementById('dac-svg-box').innerHTML = `<svg viewBox="0 0 420 155" class="w-full h-auto rounded-xl bg-[#070e1d] border border-slate-700">
+    <text x="14" y="42" fill="${c0}" font-size="12" font-weight="bold">V1(${dacBits[2]*5}V)</text><line x1="74" y1="38" x2="100" y2="38" stroke="${c0}" stroke-width="2.5"/><rect x="100" y="30" width="68" height="16" rx="2" fill="#1e293b" stroke="${c0}" stroke-width="2"/><text x="134" y="42" text-anchor="middle" fill="#e2e8f0" font-size="12">2.2k+2.2k</text><line x1="168" y1="38" x2="196" y2="38" stroke="${c0}" stroke-width="2.5"/>
+    <text x="14" y="76" fill="${c1}" font-size="12" font-weight="bold">V2(${dacBits[1]*5}V)</text><line x1="74" y1="72" x2="100" y2="72" stroke="${c1}" stroke-width="2.5"/><rect x="100" y="64" width="68" height="16" rx="2" fill="#1e293b" stroke="${c1}" stroke-width="2"/><text x="134" y="76" text-anchor="middle" fill="#e2e8f0" font-size="12">R2 2.2k</text><line x1="168" y1="72" x2="196" y2="72" stroke="${c1}" stroke-width="2.5"/>
+    <text x="14" y="110" fill="${c2}" font-size="12" font-weight="bold">V3(${dacBits[0]*5}V)</text><line x1="74" y1="106" x2="100" y2="106" stroke="${c2}" stroke-width="2.5"/><rect x="100" y="98" width="68" height="16" rx="2" fill="#1e293b" stroke="${c2}" stroke-width="2"/><text x="134" y="110" text-anchor="middle" fill="#e2e8f0" font-size="12">R3 1.1k</text><line x1="168" y1="106" x2="196" y2="106" stroke="${c2}" stroke-width="2.5"/>
+    <line x1="196" y1="38" x2="196" y2="106" stroke="#94a3b8" stroke-width="2.2"/><line x1="196" y1="72" x2="232" y2="72" stroke="#94a3b8" stroke-width="2.2"/>
+    <line x1="196" y1="38" x2="196" y2="16" stroke="#94a3b8" stroke-width="2"/><line x1="196" y1="16" x2="236" y2="16" stroke="#94a3b8" stroke-width="2"/><rect x="236" y="8" width="64" height="16" rx="2" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/><text x="268" y="20" text-anchor="middle" fill="#fbbf24" font-size="12">R≈0.88k</text><line x1="300" y1="16" x2="334" y2="16" stroke="#94a3b8" stroke-width="2"/><line x1="334" y1="16" x2="334" y2="90" stroke="#94a3b8" stroke-width="2"/>
+    <polygon points="232,54 232,126 308,90" fill="#1e293b" stroke="#ef4444" stroke-width="2.2"/><text x="242" y="78" fill="#f8fafc" font-size="14" font-weight="bold">-</text><text x="242" y="112" fill="#f8fafc" font-size="14" font-weight="bold">+</text><text x="268" y="95" text-anchor="middle" fill="#cbd5e1" font-size="12">TL081</text>
+    <line x1="212" y1="108" x2="232" y2="108" stroke="#94a3b8" stroke-width="2"/><line x1="212" y1="108" x2="212" y2="136" stroke="#94a3b8" stroke-width="2"/><text x="212" y="149" text-anchor="middle" fill="#94a3b8" font-size="12">0V</text>
+    <line x1="308" y1="90" x2="376" y2="90" stroke="#38bdf8" stroke-width="2.8"/><circle cx="376" cy="90" r="5" fill="#38bdf8"/><text x="376" y="74" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="bold">Vo=${val===0?'0V':'-'+val+'V'}</text>
+  </svg>`;
+  let rows = '';
+  for (let n = 0; n < 8; n++) {
+    const b2=(n>>2)&1, b1=(n>>1)&1, b0=n&1;
+    rows += `<tr class="border-b border-[var(--border)] ${n===val?'bg-yellow-500/20 font-bold':''}"><td class="py-1.5">${n}</td><td>${b2}${b1}${b0}</td><td>${b2*5}V</td><td>${b1*5}V</td><td>${b0*5}V</td><td class="text-sky-400 font-bold">${n===0?'0V':'-'+n+'V'}</td></tr>`;
+  }
+  document.getElementById('dac-table-body').innerHTML = rows;
+}
+
+/* ============================================================================
+   TAB 5: PRÁCTICA 5 — LM741 SR, fc/fT, BANDPASS + BODE
+   ============================================================================ */
+let p5Mode = 'sr', p5Zoom = 10, p5Freq = 50, p5Vi = 1.0, p5BpLog = 3.0;
+function renderP5Controls() {
+  const c = document.getElementById('p5-controls');
+  document.getElementById('p5-bode-wrap').classList.toggle('hidden', p5Mode !== 'bp');
+  if (p5Mode === 'sr') {
+    c.innerHTML = `<label class="block space-y-1"><div class="flex justify-between"><span>Escala Horizontal (Zoom a la rampa)</span><b id="p5-z-lbl" class="font-mono text-sky-500">${p5Zoom} µs/div</b></div><input id="p5-z-sl" type="range" min="5" max="50" step="5" value="${p5Zoom}" class="w-full"/></label><div class="p-2.5 rounded-lg bg-sky-500/10 border border-sky-500/30">💡 <b>Truco:</b> Con onda cuadrada 1 kHz, baja la escala horizontal a ~10 µs/div para ver la rampa ancha y mide ΔV/Δt entre 10% y 90%.</div>`;
+    document.getElementById('p5-z-sl').addEventListener('input', e => { p5Zoom = parseFloat(e.target.value); drawP5(); });
+  } else if (p5Mode === 'ft') {
+    c.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><label class="space-y-1"><div class="flex justify-between"><span>Frecuencia Generador</span><b id="p5-f-lbl" class="font-mono text-sky-500">${p5Freq} kHz</b></div><input id="p5-f-sl" type="range" min="1" max="150" step="1" value="${p5Freq}" class="w-full"/></label><label class="space-y-1"><div class="flex justify-between"><span>Amplitud Entrada Vi</span><b id="p5-vi-lbl" class="font-mono text-sky-500">${p5Vi.toFixed(2)} Vpp</b></div><input id="p5-vi-sl" type="range" min="0.1" max="1.6" step="0.05" value="${p5Vi}" class="w-full"/></label></div>
+      <div class="flex flex-wrap gap-2"><button id="p5-trap" class="px-3 py-1.5 rounded-lg border border-red-500/40 bg-red-500/10 text-red-400 font-bold">⚠️ Ver Trampa SR (Triangular)</button><button id="p5-clean" class="px-3 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-400 font-bold">✅ Solución: Baja Vi y clava fc (91 kHz)</button></div>`;
+    document.getElementById('p5-f-sl').addEventListener('input', e => { p5Freq = parseFloat(e.target.value); drawP5(); });
+    document.getElementById('p5-vi-sl').addEventListener('input', e => { p5Vi = parseFloat(e.target.value); drawP5(); });
+    document.getElementById('p5-trap').onclick  = () => { p5Freq = 50; p5Vi = 1.0; renderP5Controls(); drawP5(); };
+    document.getElementById('p5-clean').onclick = () => { p5Freq = 91; p5Vi = 0.15; renderP5Controls(); drawP5(); };
+  } else {
+    c.innerHTML = `<label class="block space-y-1"><div class="flex justify-between"><span>Barrido de Frecuencia (10 Hz → 100 kHz)</span><b id="p5-bp-lbl" class="font-mono text-sky-500">1.00 kHz</b></div><input id="p5-bp-sl" type="range" min="1" max="5" step="0.02" value="${p5BpLog}" class="w-full"/></label>
+      <div class="flex flex-wrap gap-1.5"><button id="p5-go-fci" class="seg-btn px-2.5 py-1 rounded-lg font-bold">fci (106 Hz)</button><button id="p5-go-fm" class="seg-btn px-2.5 py-1 rounded-lg font-bold">Banda Paso (2 kHz)</button><button id="p5-go-fcs" class="seg-btn px-2.5 py-1 rounded-lg font-bold">fcs (32 kHz)</button></div>`;
+    document.getElementById('p5-bp-sl').addEventListener('input', e => { p5BpLog = parseFloat(e.target.value); drawP5(); });
+    document.getElementById('p5-go-fci').onclick = () => { p5BpLog = Math.log10(106); renderP5Controls(); drawP5(); };
+    document.getElementById('p5-go-fm').onclick  = () => { p5BpLog = Math.log10(2000); renderP5Controls(); drawP5(); };
+    document.getElementById('p5-go-fcs').onclick = () => { p5BpLog = Math.log10(32150); renderP5Controls(); drawP5(); };
+  }
+}
+
+function drawP5() {
+  const title = document.getElementById('p5-title'), svgBox = document.getElementById('p5-svg-box'), steps = document.getElementById('p5-steps'), badge = document.getElementById('p5-badge'), readouts = document.getElementById('p5-readouts');
+  const { ctx, w, h } = prepCanvas(document.getElementById('scope-p5'));
+  drawScopeGrid(ctx, w, h, 0.5); const y0 = h*0.5;
+
+  if (p5Mode === 'bp') {
+    svgBox.innerHTML = `<svg viewBox="0 0 380 170" class="w-full h-auto rounded-xl bg-[#070e1d] border border-slate-700">
+      <polygon points="186,62 186,140 262,101" fill="#1e293b" stroke="#ef4444" stroke-width="2.2"/><text x="196" y="88" fill="#f8fafc" font-size="14" font-weight="bold">-</text><text x="196" y="124" fill="#f8fafc" font-size="14" font-weight="bold">+</text><text x="222" y="105" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="bold">LM741</text>
+      <line x1="220" y1="80" x2="220" y2="54" stroke="#ef4444" stroke-width="2"/><text x="226" y="60" fill="#ef4444" font-size="12">7:+15V</text>
+      <line x1="220" y1="122" x2="220" y2="152" stroke="#10b981" stroke-width="2"/><text x="226" y="156" fill="#10b981" font-size="12">4:-15V</text>
+      <circle cx="24" cy="84" r="10" fill="#1e293b" stroke="#facc15" stroke-width="2"/><text x="24" y="88" text-anchor="middle" fill="#facc15" font-size="12">vi</text>
+      <line x1="34" y1="84" x2="58" y2="84" stroke="#facc15" stroke-width="2.5"/><line x1="58" y1="72" x2="58" y2="96" stroke="#38bdf8" stroke-width="2.8"/><line x1="66" y1="72" x2="66" y2="96" stroke="#38bdf8" stroke-width="2.8"/><text x="62" y="66" text-anchor="middle" fill="#38bdf8" font-size="12">C1 100n</text>
+      <line x1="66" y1="84" x2="94" y2="84" stroke="#94a3b8" stroke-width="2"/><rect x="94" y="75" width="46" height="18" rx="2" fill="#1e293b" stroke="#cbd5e1" stroke-width="2"/><text x="117" y="68" text-anchor="middle" fill="#e2e8f0" font-size="12">R1 15k</text><line x1="140" y1="84" x2="186" y2="84" stroke="#94a3b8" stroke-width="2"/>
+      <line x1="154" y1="118" x2="186" y2="118" stroke="#94a3b8" stroke-width="2"/><line x1="154" y1="118" x2="154" y2="146" stroke="#94a3b8" stroke-width="2"/><text x="154" y="160" text-anchor="middle" fill="#94a3b8" font-size="12">0V</text>
+      <line x1="166" y1="84" x2="166" y2="16" stroke="#94a3b8" stroke-width="2"/><line x1="284" y1="101" x2="284" y2="16" stroke="#94a3b8" stroke-width="2"/>
+      <line x1="166" y1="40" x2="196" y2="40" stroke="#94a3b8" stroke-width="2"/><rect x="196" y="32" width="54" height="16" rx="2" fill="#1e293b" stroke="#cbd5e1" stroke-width="2"/><text x="223" y="44" text-anchor="middle" fill="#e2e8f0" font-size="12">R2 150k</text><line x1="250" y1="40" x2="284" y2="40" stroke="#94a3b8" stroke-width="2"/>
+      <line x1="166" y1="16" x2="218" y2="16" stroke="#38bdf8" stroke-width="2"/><line x1="218" y1="7" x2="218" y2="25" stroke="#38bdf8" stroke-width="2.6"/><line x1="226" y1="7" x2="226" y2="25" stroke="#38bdf8" stroke-width="2.6"/><text x="262" y="13" fill="#38bdf8" font-size="12">C2 33pF</text><line x1="226" y1="16" x2="284" y2="16" stroke="#38bdf8" stroke-width="2"/>
+      <line x1="262" y1="101" x2="342" y2="101" stroke="#38bdf8" stroke-width="2.8"/><circle cx="342" cy="101" r="5" fill="#38bdf8"/><text x="342" y="86" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="bold">Pin 6 Vo</text>
+    </svg>`;
+  } else {
+    svgBox.innerHTML = `<svg viewBox="0 0 380 165" class="w-full h-auto rounded-xl bg-[#070e1d] border border-slate-700">
+      <polygon points="164,50 164,132 240,91" fill="#1e293b" stroke="#ef4444" stroke-width="2.2"/><text x="174" y="77" fill="#f8fafc" font-size="14" font-weight="bold">-</text><text x="174" y="114" fill="#f8fafc" font-size="14" font-weight="bold">+</text><text x="200" y="95" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="bold">LM741</text>
+      <line x1="198" y1="68" x2="198" y2="36" stroke="#ef4444" stroke-width="2.2"/><text x="205" y="42" fill="#ef4444" font-size="12" font-weight="bold">7:+15V</text>
+      <line x1="198" y1="114" x2="198" y2="146" stroke="#10b981" stroke-width="2.2"/><text x="205" y="150" fill="#10b981" font-size="12" font-weight="bold">4:-15V</text>
+      <line x1="136" y1="73" x2="136" y2="20" stroke="#94a3b8" stroke-width="2"/><line x1="136" y1="20" x2="160" y2="20" stroke="#94a3b8" stroke-width="2"/><rect x="160" y="11" width="58" height="18" rx="3" fill="#1e293b" stroke="#cbd5e1" stroke-width="2"/><text x="189" y="24" text-anchor="middle" fill="#e2e8f0" font-size="12">R2 150k</text><line x1="218" y1="20" x2="266" y2="20" stroke="#94a3b8" stroke-width="2"/><line x1="266" y1="20" x2="266" y2="91" stroke="#94a3b8" stroke-width="2"/>
+      <line x1="240" y1="91" x2="326" y2="91" stroke="#38bdf8" stroke-width="2.8"/><circle cx="326" cy="91" r="5" fill="#38bdf8"/><text x="326" y="76" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="bold">Pin 6 (Vo)</text>
+      <line x1="120" y1="73" x2="164" y2="73" stroke="#94a3b8" stroke-width="2"/><rect x="68" y="64" width="52" height="18" rx="3" fill="#1e293b" stroke="#cbd5e1" stroke-width="2"/><text x="94" y="57" text-anchor="middle" fill="#e2e8f0" font-size="12">R1 15k</text>
+      <line x1="34" y1="73" x2="68" y2="73" stroke="#94a3b8" stroke-width="2"/><line x1="34" y1="73" x2="34" y2="100" stroke="#94a3b8" stroke-width="2.2"/><text x="34" y="116" text-anchor="middle" fill="#94a3b8" font-size="12">0V</text>
+      <line x1="88" y1="109" x2="164" y2="109" stroke="#facc15" stroke-width="2.8"/><circle cx="88" cy="109" r="11" fill="#1e293b" stroke="#facc15" stroke-width="2"/><text x="88" y="113" text-anchor="middle" fill="#facc15" font-size="12" font-weight="bold">${p5Mode==='sr'?'⊓':'~'}</text><text x="88" y="138" text-anchor="middle" fill="#facc15" font-size="12" font-weight="bold">${p5Mode==='sr'?'Cuadrada 2Vpp':'Senoidal'}</text>
+    </svg>`;
+  }
+
+  if (p5Mode === 'sr') {
+    title.textContent = '1. Medida de Slew Rate (LM741)';
+    steps.innerHTML = `<div><b>1) Generador:</b> CUADRADA, 1 kHz, 2 Vpp → Pin 3.</div><div><b>2) Osciloscopio (CC):</b> Zoom horizontal (10 µs/div) para centrar la rampa de subida.</div><div><b>3) Cursores (10%→90%):</b> <b>SR = ΔV / Δt ≈ 0.5 V/µs</b>.</div>`;
+    const totalUs = p5Zoom*10, sr = 0.5, rampUs = 22/sr, pxPerV = (h*0.38)/11, tStep = totalUs*0.28;
+    ctx.beginPath(); for (let i=0;i<=240;i++){const t=(i/240)*totalUs,x=(i/240)*w,y=y0-(t<tStep?-1:1)*(h*0.26);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);} ctx.strokeStyle='#facc15';ctx.lineWidth=2;ctx.stroke();
+    ctx.beginPath(); for (let i=0;i<=240;i++){const t=(i/240)*totalUs,x=(i/240)*w,v=t<tStep?-11:Math.min(11,-11+(t-tStep)*sr),y=y0-v*pxPerV;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);} ctx.strokeStyle='#38bdf8';ctx.lineWidth=2.8;ctx.stroke();
+    [tStep+rampUs*0.1, tStep+rampUs*0.9].forEach(tc => { if(tc<=totalUs){const xc=(tc/totalUs)*w;ctx.strokeStyle='#f43f5e';ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(xc,0);ctx.lineTo(xc,h);ctx.stroke();ctx.setLineDash([]);} });
+    if (document.getElementById('p5-z-lbl')) document.getElementById('p5-z-lbl').textContent = p5Zoom + ' µs/div';
+    badge.textContent = 'SR = 0.50 V/µs'; badge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400';
+    readouts.innerHTML = `<div class="bg-slate-900/90 px-2 py-1.5 rounded-lg border border-slate-700">ΔV: 17.6 V</div><div class="bg-slate-900/90 px-2 py-1.5 rounded-lg border border-slate-700">Δt: 35.2 µs</div><div class="bg-slate-900/90 px-2 py-1.5 rounded-lg border border-emerald-500/40">SR = 0.50 V/µs</div><div class="bg-slate-900/90 px-2 py-1.5 rounded-lg border border-slate-700">Base: ${p5Zoom} µs/div</div>`;
+  } else if (p5Mode === 'ft') {
+    title.textContent = '2. Frecuencia de Corte fc y fT (Af = 11)';
+    steps.innerHTML = `<div><b>1)</b> Mide Vo constante a 1 kHz y 2 kHz (Af ≈ 11).</div><div><b>2)</b> Sube frecuencia hasta <b>Vo = 0.707 · Vo_FM</b>.</div><div><b>3) ¡TRAMPA!</b> Si se vuelve <b>triangular</b>, baja Vi (~0.15 Vpp) y repite → <b>fT = Af · fc ≈ 1 MHz</b>.</div>`;
+    const Af = 11, fc = 90.9, gainF = Af/Math.sqrt(1+(p5Freq/fc)**2), voIdealPeak = (p5Vi/2)*gainF, srMaxPeak = 0.5/(2*Math.PI*(p5Freq/1000));
+    const srLimited = voIdealPeak > srMaxPeak, voActualPP = 2*Math.min(voIdealPeak, srMaxPeak), voFM = p5Vi*Af, ratio = voActualPP/voFM, atFc = !srLimited && Math.abs(ratio-0.707)<0.03;
+    if (document.getElementById('p5-f-lbl')) document.getElementById('p5-f-lbl').textContent = p5Freq + ' kHz';
+    if (document.getElementById('p5-vi-lbl')) document.getElementById('p5-vi-lbl').textContent = p5Vi.toFixed(2) + ' Vpp';
+    plotSine(ctx, w, y0, h*0.16, 3, '#facc15', 1, 2.2);
+    const ampPx = Math.min(h*0.42, (voActualPP/voFM)*h*0.40);
+    ctx.beginPath();
+    for (let i=0;i<=240;i++){const x=(i/240)*w,ph=(i/240)*3,fr=ph-Math.floor(ph);const val=srLimited?(fr<0.25?fr*4:fr<0.75?2-fr*4:fr*4-4):Math.sin(ph*Math.PI*2);const y=y0-val*ampPx;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.strokeStyle = srLimited ? '#f43f5e' : '#38bdf8'; ctx.lineWidth = 2.8; ctx.stroke();
+    if (srLimited) { badge.textContent = '⚠️ TRIANGULAR POR SLEW RATE → ¡Baja Vi!'; badge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-red-500/20 text-red-400'; }
+    else if (atFc) { badge.textContent = `🎯 ¡fc = ${p5Freq} kHz! → fT = ${(Af*p5Freq/1000).toFixed(2)} MHz`; badge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400'; }
+    else { badge.textContent = `Vo / Vo_FM = ${ratio.toFixed(3)} (Meta: 0.707)`; badge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-sky-500/20 text-sky-400'; }
+    readouts.innerHTML = `<div class="bg-slate-900/90 px-2 py-1.5 rounded-lg border border-slate-700">Vo_FM: ${voFM.toFixed(2)} V</div><div class="bg-slate-900/90 px-2 py-1.5 rounded-lg border border-sky-500/40">Vo actual: ${voActualPP.toFixed(2)} V</div><div class="bg-slate-900/90 px-2 py-1.5 rounded-lg border border-emerald-500/40">0.707·Vo: ${(0.707*voFM).toFixed(2)} V</div><div class="bg-slate-900/90 px-2 py-1.5 rounded-lg border border-slate-700">${srLimited?'🔺 TRIANGULAR':'〰️ Senoidal'}</div>`;
+  } else {
+    title.textContent = '3. Filtro Activo Paso Banda (Inversor)';
+    steps.innerHTML = `<div><b>Banda paso (~1–3 kHz):</b> Af = -R2/R1 = -10.</div><div><b>fci:</b> 1/(2π·R1·C1) ≈ <b>106 Hz</b> · <b>fcs:</b> 1/(2π·R2·C2) ≈ <b>32 kHz</b>.</div><div><b>En DC (0 Hz):</b> C1 bloquea → <b>Vo = 0 V</b>. BW = fcs - fci.</div>`;
+    const f = Math.pow(10, p5BpLog), fci = 106.1, fcs = 32150, resp = (f/Math.sqrt(f*f+fci*fci))*(1/Math.sqrt(1+(f/fcs)**2)), vo = 2.0*resp, hitCut = Math.abs(resp-0.707)<0.035;
+    if (document.getElementById('p5-bp-lbl')) document.getElementById('p5-bp-lbl').textContent = f>=1000 ? (f/1000).toFixed(2)+' kHz' : f.toFixed(0)+' Hz';
+    badge.textContent = hitCut ? `🎯 ¡CORTE -3 dB en ${f>=1000?(f/1000).toFixed(1)+' kHz':f.toFixed(0)+' Hz'}!` : `Ganancia relativa: ${(resp*100).toFixed(0)}%`;
+    badge.className = hitCut ? 'text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400' : 'text-xs font-extrabold px-3 py-1 rounded-full bg-sky-500/20 text-sky-400';
+    plotSine(ctx, w, y0, h*0.16, 3, '#facc15', 1); plotSine(ctx, w, y0, h*0.40*resp, 3, '#38bdf8', -1);
+    readouts.innerHTML = `<div class="bg-slate-900/90 px-2 py-1.5 rounded-lg border border-slate-700">Vo_FM: 2.00 V</div><div class="bg-slate-900/90 px-2 py-1.5 rounded-lg border border-sky-500/40">Vo actual: ${vo.toFixed(2)} V</div><div class="bg-slate-900/90 px-2 py-1.5 rounded-lg border border-emerald-500/40">0.707·Vo: 1.41 V</div><div class="bg-slate-900/90 px-2 py-1.5 rounded-lg border border-slate-700">${(20*Math.log10(Math.max(0.001,resp))).toFixed(1)} dB</div>`;
+
+    const bode = prepCanvas(document.getElementById('bode-p5')), bctx = bode.ctx, bw = bode.w, bh = bode.h;
+    bctx.fillStyle = '#050c1a'; bctx.fillRect(0,0,bw,bh);
+    bctx.fillStyle = '#64748b'; bctx.font = '12px monospace';
+    ['10Hz','100Hz','1kHz','10kHz','100kHz'].forEach((lb,idx)=>{const gx=(idx/4)*bw;bctx.strokeStyle='rgba(148,163,184,0.12)';bctx.beginPath();bctx.moveTo(gx,0);bctx.lineTo(gx,bh);bctx.stroke();bctx.fillText(lb,Math.min(bw-44,gx+3),bh-4);});
+    const y3db = bh*0.30; bctx.strokeStyle='rgba(16,185,129,0.6)'; bctx.setLineDash([4,4]); bctx.beginPath(); bctx.moveTo(0,y3db); bctx.lineTo(bw,y3db); bctx.stroke(); bctx.setLineDash([]);
+    bctx.beginPath();
+    for(let i=0;i<=200;i++){const lf=1+(i/200)*4,fq=Math.pow(10,lf),r=(fq/Math.sqrt(fq*fq+fci*fci))*(1/Math.sqrt(1+(fq/fcs)**2)),db=Math.max(-24,20*Math.log10(Math.max(0.001,r))),x=(i/200)*bw,y=bh*0.18-(db/24)*(bh*0.68);i===0?bctx.moveTo(x,y):bctx.lineTo(x,y);}
+    bctx.strokeStyle='#38bdf8'; bctx.lineWidth=2.4; bctx.stroke();
+    const curX=((p5BpLog-1)/4)*bw, curDb=Math.max(-24,20*Math.log10(Math.max(0.001,resp))), curY=bh*0.18-(curDb/24)*(bh*0.68);
+    bctx.beginPath(); bctx.arc(curX,curY,6,0,Math.PI*2); bctx.fillStyle=hitCut?'#10b981':'#facc15'; bctx.fill();
+  }
+}
+document.querySelectorAll('.p5-mode').forEach(btn => btn.addEventListener('click', () => {
+  p5Mode = btn.dataset.p5mode;
+  document.querySelectorAll('.p5-mode').forEach(b => b.classList.toggle('active', b === btn));
+  renderP5Controls(); drawP5();
+}));
+
+/* ============================================================================
+   TAB 6: INTERACTIVE EXAM QUIZ
+   ============================================================================ */
+const quizQuestions = [
+  { q: 'Para alimentar un AO (TL081 o LM741) con ±15V en la fuente RS-D3305P, ¿qué botón pulsas y dónde va el cable VERDE (-15V)?',
+    opts: ['Botón PARA y cable verde en -CH1', 'Botón SER, cable verde en -CH2 → Pin 4 del AO', 'Botón SER, cable verde en +CH2 → Pin 7 del AO'],
+    ans: 1, exp: 'En modo SER, +CH1 es +15V (Rojo → Pin 7), -CH1 es 0V (Negro) y -CH2 es -15V (Verde → Pin 4).' },
+  { q: 'Usamos cables BNC-banana en el Tektronix. ¿En qué ajuste obligatorio debes poner la sonda de CH1 y CH2?',
+    opts: ['Sonda 10X', 'Sonda 1X (Tensión)', 'Da igual, el osciloscopio lo detecta solo'],
+    ans: 1, exp: 'Los cables BNC-banana NO atenúan: en 10X todas tus lecturas saldrían multiplicadas por 10.' },
+  { q: '¿Cómo se mide siempre la corriente de colector IC en estas prácticas?',
+    opts: ['Abriendo el circuito con amperímetro', 'Midiendo la caída de tensión en RC y dividiendo por RC real (Ley de Ohm)', 'Directamente con el osciloscopio en CA'],
+    ans: 1, exp: 'Medida indirecta: IC = (VCC - VC) / RC. Nunca abras el circuito salvo que te lo pidan.' },
+  { q: 'En P1, giras R2 y ves en modo CC que vC recorta por ARRIBA (plano en 12V). ¿Hacia qué estado va el BJT?',
+    opts: ['Hacia CORTE (R2 demasiado baja)', 'Hacia SATURACIÓN (R2 demasiado alta)', 'Es distorsión lineal'],
+    ans: 0, exp: 'En corte IC=0 y vC sube hasta VCC=12V, recortando la cresta superior.' },
+  { q: 'En un electrolítico (100 µF) entre el Generador y la Base del BJT, ¿dónde va la pata positiva (+)?',
+    opts: ['Hacia el generador (0V DC)', 'Hacia la Base del transistor (mayor DC)', 'No tiene polaridad'],
+    ans: 1, exp: 'El terminal + va siempre al nodo con mayor tensión continua (Base, Emisor o Colector).' },
+  { q: 'En P2, al pasar a Emisor Común CON C2, la señal sale cuadrada/saturada. ¿Por qué?',
+    opts: ['Porque C2 cambió el punto Q', 'Porque la ganancia sube a ~100 y debes bajar el generador al mínimo (20 mVpp)', 'Porque usaste modo CA'],
+    ans: 1, exp: 'C2 multiplica la ganancia AC sin cambiar el Punto Q. Pon 20 mVpp y Acquire → Promedio 16.' },
+  { q: 'Para medir Ro en P3 con potenciómetro, ¿cuándo paras de girar el tornillo?',
+    opts: ['Cuando la salida cae a 0 V', 'Cuando la salida cae exactamente a la MITAD de la medida en vacío (voNL / 2)', 'Cuando recorta'],
+    ans: 1, exp: 'En el divisor con Ro, vL = voNL/2 justo cuando RL = Ro. Luego sacas el pot. y lo mides en Ω.' },
+  { q: 'Para medir Ri en P3 con Raux = 10 kΩ en serie, ¿dónde conectas CH2 y qué función activas?',
+    opts: ['CH2 al colector y Autoset', 'CH2 tras Raux (v2) y botón rojo M (Math: CH1 - CH2) con misma escala', 'CH2 a masa'],
+    ans: 1, exp: 'CH1 mide v1, CH2 mide v2 y Math saca v1-v2. Ri = Raux · v2 / (v1 - v2).' },
+  { q: 'En P4 (Inversor Av = -3), metes senoide 6 Vpp + 3 V de OFFSET. ¿Qué ves en modo CC?',
+    opts: ['El nivel medio baja a -9 V y recorta por ABAJO en -13 V', 'El offset desaparece', 'Sube a +9 V'],
+    ans: 0, exp: 'Sin condensador de acoplo, Vo_DC = -3 × (+3V) = -9V, y al oscilar ±9V choca abajo con -13V.' },
+  { q: 'En P5, subiendo la frecuencia para medir fc del LM741, la senoide se vuelve TRIANGULAR. ¿Qué haces?',
+    opts: ['Anotas esa frecuencia como fc', 'Estás limitado por Slew Rate: baja Vi y repite desde frecuencias medias', 'Quitas R2'],
+    ans: 1, exp: 'Cuando 2π·f·Vop > SR (0.5 V/µs) la salida se vuelve triangular. Baja Vi para medir la verdadera fc.' }
+];
+
+let qIdx = 0, qScore = 0, qAnswered = false;
+function renderQuiz() {
+  document.getElementById('quiz-progress').textContent = `${Math.min(qIdx + 1, quizQuestions.length)} / ${quizQuestions.length}`;
+  document.getElementById('quiz-score').textContent = `Aciertos: ${qScore}`;
+  const body = document.getElementById('quiz-body');
+  if (qIdx >= quizQuestions.length) {
+    body.innerHTML = `<div class="p-6 rounded-2xl bg-[var(--background)] border border-[var(--border)] text-center space-y-3"><div class="text-3xl font-black">${qScore} / ${quizQuestions.length}</div><div class="text-sm font-bold">${qScore>=8?'🔥 ¡Preparadísimo para clavar el examen!':'💪 Repasa los fallos y vuelve a probar.'}</div><button id="q-restart" class="seg-btn active px-4 py-2 rounded-xl text-xs font-bold">Repetir Simulacro</button></div>`;
+    document.getElementById('q-restart').onclick = () => { qIdx = 0; qScore = 0; qAnswered = false; renderQuiz(); };
+    return;
+  }
+  const item = quizQuestions[qIdx];
+  body.innerHTML = `<div class="text-sm font-bold leading-snug">${qIdx+1}. ${item.q}</div>
+    <div class="space-y-2">${item.opts.map((o,i) => `<button data-i="${i}" class="q-opt w-full text-left p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-sky-400 text-xs font-medium transition">${o}</button>`).join('')}</div>
+    <div id="q-fb" class="hidden p-3 rounded-xl text-xs"></div>
+    <div class="flex justify-end"><button id="q-next" class="hidden seg-btn active px-4 py-2 rounded-xl text-xs font-bold">Siguiente →</button></div>`;
+  body.querySelectorAll('.q-opt').forEach(btn => btn.addEventListener('click', () => {
+    if (qAnswered) return; qAnswered = true;
+    const pick = parseInt(btn.dataset.i, 10), ok = pick === item.ans;
+    if (ok) qScore++;
+    document.getElementById('quiz-score').textContent = `Aciertos: ${qScore}`;
+    body.querySelectorAll('.q-opt').forEach((b, idx) => {
+      if (idx === item.ans) b.className = 'q-opt w-full text-left p-3 rounded-xl border-2 border-emerald-500 bg-emerald-500/15 text-xs font-bold';
+      else if (idx === pick) b.className = 'q-opt w-full text-left p-3 rounded-xl border-2 border-red-500 bg-red-500/15 text-xs font-bold';
+    });
+    const fb = document.getElementById('q-fb'); fb.classList.remove('hidden');
+    fb.className = `p-3 rounded-xl text-xs border ${ok?'bg-emerald-500/10 border-emerald-500/40':'bg-amber-500/10 border-amber-500/40'}`;
+    fb.innerHTML = `<b>${ok?'✅ ¡Correcto!':'❌ Casi:'}</b> ${item.exp}`;
+    const nxt = document.getElementById('q-next'); nxt.classList.remove('hidden');
+    nxt.onclick = () => { qIdx++; qAnswered = false; renderQuiz(); };
+  }));
+}
+
+/* ============================================================================
+   INIT & ANIMATION LOOP
+   ============================================================================ */
+renderCableInspector();
+renderGear();
+renderP1Visual();
+renderP3Controls();
+renderP5Controls();
+renderDac();
+renderQuiz();
+
+function loop() {
+  animT += 0.35;
+  if (activeTab === 'base') draw3D();
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
